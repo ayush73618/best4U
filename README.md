@@ -11,10 +11,7 @@ Further reading:
 
 | Document | What it covers |
 |---|---|
-| [BEST4U_ARCHITECTURE.md](BEST4U_ARCHITECTURE.md) | HLD and LLD: modules, security, money handling, request flows, frontend design system |
-| [BEST4U_USER_GUIDE.md](BEST4U_USER_GUIDE.md) | Walkthrough for guests, shoppers, sellers and admins, including test payments |
 | [best4U-FrontEnd/README.md](best4U-FrontEnd/README.md) | Frontend setup, structure, routes, design system, testing |
-| [best4U-FrontEnd/Architecture.md](best4U-FrontEnd/Architecture.md) | Frontend architecture in depth |
 | [best4u-backend/tools/](best4u-backend/tools/) | Demo-data tooling (Pixabay product photos) |
 
 ## Architecture at a glance
@@ -30,7 +27,7 @@ Spring Boot backend (localhost:8080, context path /api)
 PostgreSQL "best4u"            Razorpay (payments), SMTP (emails)
 ```
 
-The backend is one deployable application, organised into modules (user, product, cart, order, payment, coupon, delivery, review, notification, stats, travel, work, docs...). See the architecture document for details.
+The backend is one deployable application, organised into modules (user, product, cart, order, payment, coupon, delivery, review, notification, stats, travel, work, docs...). The sections below cover the layout, configuration and how to run it.
 
 ## Features
 
@@ -149,8 +146,6 @@ On an empty database the backend seeds one admin and 16 approved products (`Cata
 ```text
 best4U/
 ├── README.md
-├── BEST4U_ARCHITECTURE.md
-├── BEST4U_USER_GUIDE.md
 ├── start-best4u-backend-jdk25.bat
 ├── best4U-FrontEnd/
 │   └── src/app/
