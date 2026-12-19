@@ -1,0 +1,34 @@
+@let p = product();
+<article class="pcard" [appReveal]="index()">
+  <a class="pcard__media" [routerLink]="['/shop/products', p.id]" [attr.aria-label]="p.name">
+    <img appFade [src]="image()" [alt]="p.name" loading="lazy" decoding="async" />
+    @if (p.discountPercent > 0) {
+    <span class="badge badge--deal pcard__badge">{{ p.discountPercent | number: '1.0-0' }}% off</span>
+    }
+    @if (!p.inStock) {
+    <span class="pcard__soldout">Out of stock</span>
+    }
+  </a>
+  <div class="pcard__body">
+    <a class="pcard__name" [routerLink]="['/shop/products', p.id]">{{ p.name }}</a>
+    @if (p.reviewCount > 0) {
+    <app-stars [value]="p.averageRating" [count]="p.reviewCount" />
+    } @else {
+    <span class="pcard__new">New</span>
+    }
+    <span class="price">
+      <span class="price__now"
+        >@if (p.variants.length > 0) {<small>from </small>}{{ p.price | inr }}</span
+      >
+      @if (p.discountPercent > 0) {
+      <span class="price__was">{{ p.listPrice | inr }}</span>
+      }
+    </span>
+    @if (p.sellerName) {
+    <span class="pcard__seller">by {{ p.sellerName }}</span>
+    }
+  </div>
+  @if (canQuickAdd()) {
+  <button class="btn btn--cta btn--sm pcard__add" type="button" (click)="add.emit(p)">Add to cart</button>
+  }
+</article>

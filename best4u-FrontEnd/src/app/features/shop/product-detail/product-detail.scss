@@ -4,7 +4,7 @@
 @use "assets/styles/shop" as *;
 
 .product-detail-page {
-  max-width: 960px;
+  max-width: var(--b4u-page-max, 1320px);
   margin: 0 auto;
   padding: $space-4 $space-4 $space-8;
 
@@ -18,7 +18,7 @@
     transition: color 0.15s;
 
     &:hover {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
     }
   }
 }
@@ -54,6 +54,24 @@
     transition: opacity 0.2s ease;
   }
 
+  // Every photo is stacked in the frame and the active one fades in, so
+  // switching is a crossfade rather than a hard swap.
+  &__main &__active {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+
+    &.is-active {
+      opacity: 1;
+    }
+  }
+
+  &__main:focus-visible {
+    outline: 2px solid var(--b4u-brand-text);
+    outline-offset: 2px;
+  }
+
   &__arrow {
     position: absolute;
     top: 50%;
@@ -74,7 +92,7 @@
       box-shadow 0.15s;
 
     &:hover {
-      background: #fff;
+      background: var(--b4u-surface-raised);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
     &--prev {
@@ -131,7 +149,7 @@
   }
 
   &__seller strong {
-    color: $color-brand;
+    color: var(--b4u-brand-text);
   }
 
   &__name {
@@ -180,7 +198,7 @@
     border: none;
     font-family: $font-body;
     font-size: $font-size-sm;
-    color: $color-brand;
+    color: var(--b4u-brand-text);
     font-weight: $font-weight-medium;
     cursor: pointer;
     text-align: left;
@@ -234,15 +252,15 @@
     border-radius: $radius-pill;
 
     &--ok {
-      background: #e8f5e9;
+      background: var(--b4u-surface);
       color: #2e7d32;
     }
     &--low {
-      background: #fff4e5;
+      background: color-mix(in srgb, #a15c00 14%, var(--b4u-surface-raised));
       color: #a15c00;
     }
     &--out {
-      background: #fdecea;
+      background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
       color: #b3261e;
     }
   }
@@ -517,4 +535,181 @@
     border-top: 1px solid $color-border;
     z-index: 100;
   }
+}
+
+// ── Variants and sale price ───────────────────────────────────────────────
+.variant-picker {
+  margin-bottom: $space-4;
+
+  &__label {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    margin-bottom: $space-2;
+  }
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__chip {
+    padding: $space-2 $space-3;
+    border: 1.5px solid $color-border;
+    border-radius: $radius-pill;
+    background: $color-surface-raised;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: $color-brand;
+    }
+    &--active {
+      border-color: $color-brand;
+      background: rgba(15, 82, 87, 0.08);
+      color: var(--b4u-brand-text);
+      font-weight: $font-weight-medium;
+    }
+    &:disabled {
+      opacity: 0.45;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.sale-badge {
+  display: inline-block;
+  margin-left: $space-2;
+  padding: 2px $space-2;
+  border-radius: $radius-sm;
+  background: var(--b4u-surface);
+  color: #2e7d32;
+  font-family: $font-body;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  vertical-align: middle;
+}
+
+.product-info__portal-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--b4u-surface-sunken, rgba(127, 127, 127, 0.1));
+  color: var(--b4u-text-muted, inherit);
+  font-size: 0.9rem;
+}
+
+// ── Marketplace polish ─────────────────────────────────────────────────
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  font-size: 0.85rem;
+  color: var(--b4u-ink-muted);
+
+  a {
+    color: var(--b4u-ink-muted);
+    text-decoration: none;
+    &:hover {
+      color: var(--b4u-brand-text);
+      text-decoration: underline;
+    }
+  }
+  span {
+    color: var(--b4u-ink);
+    font-weight: 600;
+  }
+}
+
+.product-gallery__main {
+  border-radius: var(--b4u-radius-lg);
+  border: 1px solid var(--b4u-border);
+  background: var(--b4u-surface-raised);
+}
+
+.product-info {
+  &__name {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1.2;
+  }
+  &__rating {
+    margin: 6px 0 4px;
+  }
+  &__price-block {
+    padding: 14px 0;
+    border-block: 1px solid var(--b4u-border);
+    margin-block: 10px;
+  }
+  &__price {
+    font-size: 2rem;
+    font-weight: 800;
+  }
+  &__add-btn {
+    background: var(--b4u-cta);
+    color: var(--b4u-cta-ink);
+    border: 0;
+    border-radius: var(--b4u-radius-sm);
+    font-weight: 700;
+    box-shadow: none;
+
+    &:hover:not(:disabled) {
+      background: var(--b4u-cta-hover);
+    }
+  }
+  &__trust {
+    padding: 14px;
+    border: 1px solid var(--b4u-border);
+    border-radius: var(--b4u-radius);
+    background: var(--b4u-surface-raised);
+  }
+}
+
+.sale-badge {
+  background: var(--b4u-deal-bg);
+  color: var(--b4u-deal);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.variant-picker__chip--active {
+  border-color: var(--b4u-brand);
+  background: var(--b4u-brand-soft);
+  color: var(--b4u-brand-text);
+}
+
+@media (max-width: 760px) {
+  .product-info__purchase {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding: 12px 0;
+    background: var(--b4u-surface);
+    border-top: 1px solid var(--b4u-border);
+  }
+}
+
+.pd-was {
+  font-size: 1.1rem;
+  color: var(--b4u-ink-muted);
+  text-decoration: line-through;
+}
+
+.pd-section {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--b4u-border);
+
+  h2 {
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+  }
+}
+
+.pd-related {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }

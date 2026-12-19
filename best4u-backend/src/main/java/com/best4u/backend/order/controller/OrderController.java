@@ -1,6 +1,7 @@
 package com.best4u.backend.order.controller;
 
 import com.best4u.backend.common.Best4UResponse;
+import com.best4u.backend.order.dto.CheckoutRequest;
 import com.best4u.backend.order.dto.CheckoutResponse;
 import com.best4u.backend.order.dto.OrderResponse;
 import com.best4u.backend.order.dto.PaymentVerificationRequest;
@@ -23,15 +24,19 @@ public class OrderController {
     }
 
     @PostMapping("/checkout")
-    public Best4UResponse<CheckoutResponse> checkout() {
-        return Best4UResponse.ok(orderService.checkout());
+    public Best4UResponse<CheckoutResponse> checkout(@RequestBody(required = false) CheckoutRequest request) {
+        return Best4UResponse.ok(orderService.checkout(request == null ? null : request.getCouponCode()));
     }
 
     @PostMapping("/verify-payment")
-    public Best4UResponse<Void> verifyPayment(
+    public Best4UResponse<String> verifyPayment(
             @Valid @RequestBody PaymentVerificationRequest request) {
-        orderService.verifyPayment(request);
-        return Best4UResponse.ok(null);
+        return Best4UResponse.ok(orderService.verifyPayment(request).name());
+    }
+
+    @GetMapping("/{id}")
+    public Best4UResponse<OrderResponse> get(@PathVariable Long id) {
+        return Best4UResponse.ok(orderService.getMine(id));
     }
 
     @GetMapping

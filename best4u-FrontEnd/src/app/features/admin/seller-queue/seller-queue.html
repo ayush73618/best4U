@@ -4,13 +4,17 @@
     <p>Review and approve people requesting to sell on Best4U</p>
   </header>
 
+  <div class="admin__filters">
+    <input type="search" class="admin__filter-input" placeholder="Filter by shop, name, email or location" [value]="query()" (input)="query.set($any($event.target).value)" />
+  </div>
+
   @if (loading()) {
   <p class="admin__empty">Loading applications...</p>
   } @else if (applications().length === 0) {
   <p class="admin__empty">No pending applications — all caught up ✓</p>
   } @else {
   <ul class="admin__list">
-    @for (app of applications(); track app.userId) {
+    @for (app of visible(); track app.userId) {
     <li class="admin__item admin__item--card">
       <div class="admin__seller-header">
         <div>

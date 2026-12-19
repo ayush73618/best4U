@@ -1,4 +1,3 @@
 # shared/pipes
 
-Shared formatting pipes (currency, date, truncate) used across multiple
-features. Empty until a real need shows up.
+- `inr.pipe.ts` - formats rupee amounts: whole numbers as `₹1,599`, otherwise two decimals (`₹1,599.20`). Use it everywhere money is displayed.

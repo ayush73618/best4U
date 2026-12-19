@@ -1,5 +1,7 @@
 package com.best4u.backend.travel.budget.dto;
 
+import java.math.BigDecimal;
+
 import lombok.Builder;
 import lombok.Value;
 
@@ -9,5 +11,5 @@ public class BudgetItemResponse {
     Long id;
     String category;
     String description;
-    Double amount;
+    BigDecimal amount;
 }

@@ -1,3 +1,4 @@
+import { InrPipe } from "../../pipes/inr.pipe";
 import {
   Component,
   ElementRef,
@@ -5,26 +6,26 @@ import {
   inject,
   signal,
 } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { ApiService } from "../../../core/services/api.service";
 import { Router } from "@angular/router";
 import { Subject, debounceTime, distinctUntilChanged } from "rxjs";
 import { DecimalPipe } from "@angular/common";
-import { environment } from "../../../../environments/environment";
 import { ApiResponse } from "../../../core/models/api-response.model";
 import { Page, Product } from "../../../core/models/shop.model";
 import { ImageService } from "../../../core/services/image.service";
+import { Icon } from "../icon/icon";
 import { FADE_IN } from "../../../animations";
 
 @Component({
   selector: "app-search-bar",
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [InrPipe, Icon],
   templateUrl: "./search-bar.html",
   styleUrl: "./search-bar.scss",
   animations: [FADE_IN],
 })
 export class SearchBar {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef);
   private readonly imageService = inject(ImageService);
@@ -66,7 +67,7 @@ export class SearchBar {
     this.http
       .get<
         ApiResponse<Page<Product>>
-      >(`${environment.apiBaseUrl}/products?search=${encodeURIComponent(q)}&size=6`)
+      >(`/products?search=${encodeURIComponent(q)}&size=6`)
       .subscribe({
         next: (res) => {
           this.results.set(res.data.content);
@@ -83,7 +84,7 @@ export class SearchBar {
   protected imageFor(product: Product): string {
     return this.imageService.resolveFirst(
       product.imageUrls,
-      "https://placehold.co/40x40/e8e8e8/999999?text=%20",
+      "/placeholder-product.svg",
     );
   }
 

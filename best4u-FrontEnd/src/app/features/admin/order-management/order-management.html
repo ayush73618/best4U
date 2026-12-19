@@ -4,19 +4,26 @@
     <p>Update fulfillment status for paid orders</p>
   </header>
 
+  <div class="admin__filters">
+    <input type="search" class="admin__filter-input" placeholder="Search by order number or product" [value]="query()" (input)="query.set($any($event.target).value)" />
+    <select class="admin__filter-input" aria-label="Filter by status" (change)="status.set($any($event.target).value)">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+  </div>
+
   @if (loading()) {
   <p class="admin__empty">Loading orders...</p>
   } @else if (orders().length === 0) {
   <p class="admin__empty">No orders yet.</p>
   } @else {
   <ul class="admin__list">
-    @for (order of orders(); track order.id) {
+    @for (order of visible(); track order.id) {
     <li class="admin__item">
       <div class="admin__item-text">
         <strong>Order #{{ order.id }}</strong>
         <span class="admin__item-meta">
-          {{ order.items.length }} item(s) — ₹{{ order.totalAmount | number:
-          '1.0-0' }}
+          {{ order.items.length }} item(s) — {{ order.totalAmount | inr }}
         </span>
         <span
           class="admin__item-meta"
@@ -36,6 +43,10 @@
         } @if (canDeliver(order.status)) {
         <button class="admin__button" type="button" (click)="deliver(order.id)">
           Mark delivered
+        </button>
+        } @if (canRefund(order.status)) {
+        <button class="admin__button" type="button" (click)="refund(order.id)">
+          Refund
         </button>
         }
       </div>

@@ -1,7 +1,10 @@
 # core/guards
 
-Route guards: `authGuard` (require login) and `roleGuard` (require a
-specific role/authority, matching the backend's ROLES.txt permission model —
-e.g. `PRODUCT_CREATE` for seller-only routes).
+Route guards:
 
-**Blocked on:** core/auth existing first.
+- `authGuard` - must be signed in (opens the sign-in dialog).
+- `adminGuard` - admin only.
+- `sellerGuard` - approved sellers only (`sellerStatus === 'APPROVED'`).
+- `shopperGuard` - cart, checkout and orders: guests get the sign-in dialog, admins and sellers are sent to their own portal.
+
+The backend enforces the same rules; guards only provide navigation and a better experience.

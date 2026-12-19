@@ -1,0 +1,24 @@
+.site-footer {
+  margin-top: 3rem;
+  padding: 2rem 1.25rem 1rem;
+  background: #0f5257;
+  color: #e9f1f1;
+
+  &__inner {
+    max-width: var(--b4u-page-max, 1320px);
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  &__brand { font-size: 1.25rem; color: #fff; }
+  p { margin: 0.35rem 0 0; }
+
+  nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  a { color: #e9f1f1; text-decoration: none; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+
+  &__legal { text-align: center; max-width: var(--b4u-page-max, 1320px); margin: 1.5rem auto 0; font-size: 0.85rem; opacity: 0.8; }
+}

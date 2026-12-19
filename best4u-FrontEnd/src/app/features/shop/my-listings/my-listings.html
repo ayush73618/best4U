@@ -1,10 +1,20 @@
 <h1 style="margin-bottom: 16px">My listings</h1>
 <a
-  routerLink="/shop/sell"
+  routerLink="/seller/new"
   class="shop-button"
   style="display: inline-block; margin-bottom: 16px; text-decoration: none"
   >+ List a new product</a
 >
+
+<input
+  class="listing-search"
+  type="search"
+  placeholder="Search my listings"
+  aria-label="Search my listings"
+  style="display: block; margin-bottom: 16px; max-width: 360px"
+  [value]="query()"
+  (input)="query.set($any($event.target).value)"
+/>
 
 @if (loading()) {
 <p class="shop-empty">Loading your listings...</p>
@@ -12,18 +22,128 @@
 <p class="shop-empty">You haven't listed anything yet.</p>
 } @else {
 <div class="shop-grid">
-  @for (product of products(); track product.id) {
+  @for (product of visible(); track product.id) {
   <div class="product-card">
-    <img
+    <img loading="lazy" decoding="async"
       class="product-card__image"
       [src]="imageFor(product)"
       [alt]="product.name"
     />
     <span class="product-card__name">{{ product.name }}</span>
-    <span class="product-card__price"
-      >₹{{ product.price | number: '1.0-0' }}</span
+    <span class="product-card__price">
+      @if (product.discountPercent > 0) {
+      <span class="price-was">{{ product.listPrice | inr }}</span>
+      } {{ product.price | inr }}
+      @if (product.variants.length > 0) {<small> from</small>}
+    </span>
+    <span class="product-card__stock">
+      <span class="status-chip" [class.status-chip--ok]="product.status === 'APPROVED'" [class.status-chip--warn]="product.status !== 'APPROVED'">{{ product.status }}</span>
+      {{ product.stockQuantity }} in stock
+      @if (product.variants.length > 0) { · {{ product.variants.length }}
+      options }
+    </span>
+    <span class="product-card__stock"
+      >Tax {{ product.taxPercent }}%{{ product.discountPercent > 0 ? ' · Sale ' +
+      product.discountPercent + '%' : '' }}</span
     >
-    <span class="product-card__stock">Status: {{ product.status }}</span>
+
+    @if (editingId() === product.id) {
+    <div class="listing-edit">
+      @if (product.variants.length === 0) {
+      <div class="listing-edit__row">
+        <label>
+          Price (₹)
+          <input
+            type="number"
+            min="0"
+            [value]="editPrice()"
+            (input)="editPrice.set($any($event.target).value)"
+          />
+        </label>
+        <label>
+          Stock
+          <input
+            type="number"
+            min="0"
+            [value]="editStock()"
+            (input)="editStock.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+      } @else { @for (v of editVariants(); track v.id) {
+      <div class="listing-edit__variant">
+        <strong>{{ v.name }}</strong>
+        <div class="listing-edit__row">
+          <label>
+            Price (₹)
+            <input
+              type="number"
+              min="0"
+              [value]="v.price"
+              (input)="setVariantField(v.id, 'price', $any($event.target).value)"
+            />
+          </label>
+          <label>
+            Stock
+            <input
+              type="number"
+              min="0"
+              [value]="v.stock"
+              (input)="setVariantField(v.id, 'stock', $any($event.target).value)"
+            />
+          </label>
+        </div>
+      </div>
+      } }
+      <div class="listing-edit__row">
+        <label>
+          Sale %
+          <input
+            type="number"
+            min="0"
+            max="90"
+            placeholder="0"
+            [value]="editDiscount()"
+            (input)="editDiscount.set($any($event.target).value)"
+          />
+        </label>
+        <label>
+          Tax %
+          <input
+            type="number"
+            min="0"
+            max="100"
+            [value]="editTax()"
+            (input)="editTax.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+      @if (editError()) {
+      <p class="listing-edit__error">{{ editError() }}</p>
+      }
+      <div class="listing-edit__actions">
+        <button
+          class="shop-button"
+          type="button"
+          [disabled]="saving()"
+          (click)="save(product)"
+        >
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+        <button class="shop-button shop-button--ghost" type="button" (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+    </div>
+    } @else {
+    <button
+      class="shop-button shop-button--ghost"
+      type="button"
+      (click)="startEdit(product)"
+    >
+      Edit price, stock &amp; tax
+    </button>
+    }
   </div>
   }
 </div>

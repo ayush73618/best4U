@@ -16,6 +16,18 @@ public class AdminOrderController {
         this.orderService = orderService;
     }
 
+    @GetMapping
+    public Best4UResponse<org.springframework.data.domain.Page<com.best4u.backend.order.dto.OrderResponse>> list(
+            @org.springframework.data.web.PageableDefault(size = 20) org.springframework.data.domain.Pageable pageable) {
+        return Best4UResponse.ok(orderService.listAll(pageable));
+    }
+
+    @PostMapping("/{id}/refund")
+    public Best4UResponse<Void> refund(@PathVariable Long id) {
+        orderService.refund(id);
+        return Best4UResponse.ok("Order refunded.", null);
+    }
+
     @PutMapping("/{id}/ship")
     public Best4UResponse<Void> ship(@PathVariable Long id) {
         orderService.updateStatus(id, OrderStatus.SHIPPED);

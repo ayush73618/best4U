@@ -13,6 +13,10 @@ import java.util.List;
 
 public interface ProductService {
     Page<ProductResponse> listAll(Long categoryId, String search, Pageable pageable);
+
+    // Shop filters: list-price range, in stock only, on sale only (all optional).
+    Page<ProductResponse> listAll(Long categoryId, String search, java.math.BigDecimal minPrice,
+                                  java.math.BigDecimal maxPrice, Boolean inStock, Boolean onSale, Pageable pageable);
     ProductResponse getById(Long id);
     ProductResponse create(ProductRequest request, List<MultipartFile> images) throws IOException;
 

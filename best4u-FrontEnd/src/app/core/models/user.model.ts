@@ -9,6 +9,7 @@ export interface User {
 }
 
 export interface ProfileResponse {
+  emailVerified?: boolean;
   userId: number;
   firstName: string;
   lastName: string;

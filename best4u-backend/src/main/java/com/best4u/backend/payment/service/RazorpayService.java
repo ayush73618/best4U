@@ -1,12 +1,17 @@
 // service/RazorpayService.java
 package com.best4u.backend.payment.service;
 
+import java.math.BigDecimal;
+
 import com.razorpay.Order;
 
 public interface RazorpayService {
-    Order createOrder(double amountInRupees, String receiptId) throws Exception;
+    Order createOrder(BigDecimal amountInRupees, String receiptId) throws Exception;
 
     boolean verifySignature(String razorpayOrderId, String razorpayPaymentId, String razorpaySignature) throws Exception;
+
+    // Full refund of a captured payment.
+    void refund(String razorpayPaymentId) throws Exception;
 
     // The PUBLISHABLE key id - safe to hand to the frontend, since
     // Razorpay's own checkout widget requires it client-side. Never

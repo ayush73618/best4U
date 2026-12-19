@@ -1,6 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ApiService } from '../../../core/services/api.service';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface Habit {
@@ -20,14 +19,14 @@ function todayKey(): string {
   styleUrl: './habits.scss',
 })
 export class Habits implements OnInit {
-  private readonly baseUrl = `${environment.apiBaseUrl}/work/habits`;
+  private readonly baseUrl = `/work/habits`;
 
   protected readonly habits = signal<Habit[]>([]);
   protected readonly loading = signal(true);
   protected readonly newHabitName = signal('');
   protected readonly today = todayKey();
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: ApiService) {}
 
   ngOnInit(): void {
     this.http.get<ApiResponse<Habit[]>>(this.baseUrl).subscribe((res) => {

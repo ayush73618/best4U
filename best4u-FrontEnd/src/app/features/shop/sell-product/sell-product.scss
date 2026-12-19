@@ -8,7 +8,15 @@
   border: 1px solid $color-border;
   border-radius: $radius-md;
   padding: $space-5;
-  max-width: 480px;
+  max-width: 980px;
+  margin: 0;
+  @media (min-width: 900px) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: $space-6;
+    align-items: start;
+    > .sell-form__row, > .sell-variants, > .sell-variants__toggle, > .sell-form__error, > .sell-form__field:nth-child(2) { grid-column: 1 / -1; }
+  }
 
   &__field {
     margin-bottom: $space-4;
@@ -77,9 +85,66 @@
     font-family: $font-body;
     font-size: $font-size-sm;
     color: #b3261e;
-    background: #fdecea;
+    background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
     padding: $space-2 $space-3;
     border-radius: $radius-sm;
     margin: 0 0 $space-4;
   }
 }
+
+// ── Variants editor ────────────────────────────────────────────────────────
+.sell-variants {
+  &__toggle {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin-bottom: $space-3;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: $space-2;
+    margin-bottom: $space-2;
+    align-items: center;
+
+    input {
+      width: 100%;
+      padding: $space-2;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: $font-body;
+      font-size: $font-size-sm;
+      background: $color-surface;
+    }
+
+    button {
+      border: none;
+      background: none;
+      color: #b3261e;
+      cursor: pointer;
+      font-size: $font-size-base;
+    }
+
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__add {
+    background: none;
+    border: 1px dashed $color-border;
+    border-radius: $radius-sm;
+    padding: $space-2 $space-3;
+    color: var(--b4u-brand-text);
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    cursor: pointer;
+  }
+}
+
+.sell-form input[type="checkbox"] { width: auto; flex: none; }
+.sell-variants__toggle { display: flex; align-items: center; gap: $space-2; flex-direction: row-reverse; justify-content: flex-end; label { margin: 0; } }

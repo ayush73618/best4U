@@ -15,5 +15,6 @@ public class ProfileResponse {
     String email;
     String mobileNumber;
     List<String> roles;
+    boolean emailVerified;
     SellerStatus sellerStatus;
 }

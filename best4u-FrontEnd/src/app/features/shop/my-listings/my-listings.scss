@@ -1,1 +1,115 @@
 @use "assets/styles/shop" as *;
+@use "assets/styles/colors" as *;
+@use "assets/styles/typography" as *;
+@use "assets/styles/spacing" as *;
+
+.listing-edit {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin-top: $space-2;
+  padding-top: $space-3;
+  border-top: 1px solid $color-border;
+
+  &__variant {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+  }
+
+  &__row {
+    display: flex;
+    gap: $space-2;
+
+    label {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: $font-body;
+      font-size: $font-size-xs;
+      color: $color-ink-muted;
+    }
+
+    input {
+      width: 100%;
+      padding: $space-1 $space-2;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: $font-body;
+      font-size: $font-size-sm;
+      background: $color-surface;
+    }
+  }
+
+  &__error {
+    font-family: $font-body;
+    font-size: $font-size-xs;
+    color: #b3261e;
+    margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-2;
+  }
+}
+
+.listing-search {
+  padding: 10px 14px;
+  border: 1px solid var(--b4u-border, #ccc);
+  border-radius: 8px;
+  background: var(--b4u-surface-raised, #fff);
+  color: inherit;
+  font: inherit;
+  width: 100%;
+}
+
+.seller-orders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+
+  &__card {
+    padding: 16px;
+    border: 1px solid var(--b4u-border, #ddd);
+    border-radius: 12px;
+    background: var(--b4u-surface-raised, #fff);
+  }
+
+  &__head,
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  &__lines {
+    margin: 12px 0;
+    padding-left: 18px;
+  }
+
+  &__meta {
+    color: var(--b4u-text-muted, #666);
+    font-size: 0.85rem;
+  }
+
+  &__status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--b4u-brand) 14%, transparent);
+    color: var(--b4u-brand-text);
+  }
+}
+
+.status-chip { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em; margin-right: 0.35rem; background: var(--b4u-surface-sunken, #eef2f2); color: var(--b4u-ink, #0e2a2c);
+  &--ok { background: #dff3e8; color: #14653b; } &--warn { background: #fff0d6; color: #8a5200; } }

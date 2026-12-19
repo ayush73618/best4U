@@ -1,8 +1,9 @@
-@if (cartService.itemCount() > 0) {
-<a class="cart-badge" routerLink="/shop/cart" [@scaleIn]>
-  <span class="cart-badge__icon">🛒</span>
+<a class="cart-badge" routerLink="/shop/cart" aria-label="Cart" [@scaleIn]>
+  <app-icon name="cart" [size]="22" />
+  <span class="cart-badge__label">Cart</span>
+  @if (cartService.itemCount() > 0) {
   <span class="cart-badge__count" [@scaleIn]="cartService.itemCount()">
     {{ cartService.itemCount() }}
   </span>
+  }
 </a>
-}

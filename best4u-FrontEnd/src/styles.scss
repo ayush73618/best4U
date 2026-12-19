@@ -2,6 +2,9 @@
 @use "assets/styles/theme-colors" as brand-theme;
 @use "assets/styles/colors" as *;
 @use "assets/styles/typography" as *;
+// Cart, My Orders and order-details styles live in their own partial.
+@use "assets/styles/cart-orders";
+@use "assets/styles/design";
 
 @include mat.core();
 
@@ -12,11 +15,48 @@ html {
         primary: brand-theme.$primary-palette,
         tertiary: brand-theme.$tertiary-palette,
       ),
+      theme-type: color-scheme,
       typography: $font-body,
       density: -3,
       // was 0 — this is Material's own official compactness scale (0 to -5), not a CSS hack
     )
   );
+}
+
+:root {
+  color-scheme: light;
+  --b4u-ink: #10231f;
+  --b4u-ink-muted: #4b5f5b;
+  --b4u-surface: #f4f6f5;
+  --b4u-surface-raised: #ffffff;
+  --b4u-border: #dde3e1;
+  --b4u-brand: #0f5257;
+  --b4u-brand-text: #0f5257;
+  --b4u-brand-strong: #08383c;
+  --b4u-accent: #c9930f;
+  --b4u-umbrella-shopping: #c9583c;
+  --b4u-umbrella-utilities: #0f5257;
+  --b4u-umbrella-lifestyle: #6b4a7a;
+  --b4u-status-planned-bg: #efeaf2;
+  --b4u-status-planned-text: #6b4a7a;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --b4u-ink: #e6eeec;
+  --b4u-ink-muted: #a7bab6;
+  --b4u-surface: #0f1514;
+  --b4u-surface-raised: #19211f;
+  --b4u-border: #313d3a;
+  --b4u-brand: #1c767c;
+  --b4u-brand-text: #5cc0c7;
+  --b4u-brand-strong: #4fb3ba;
+  --b4u-accent: #dba62a;
+  --b4u-umbrella-shopping: #e07a61;
+  --b4u-umbrella-utilities: #4fb3ba;
+  --b4u-umbrella-lifestyle: #b08fc0;
+  --b4u-status-planned-bg: #2d2433;
+  --b4u-status-planned-text: #c9abd8;
 }
 
 * {
@@ -60,6 +100,44 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -600px 0;
+  }
+  100% {
+    background-position: 600px 0;
+  }
+}
+
+// ── Motion: scroll reveal + image fade ───────────────────────────────────
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+// Hidden only until the observer shows it; the animation ends back at the
+// element's normal styles, so hover transforms are never overridden.
+.reveal {
+  opacity: 0;
+}
+
+.reveal--in {
+  opacity: 1;
+  animation: reveal-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+
+.img-fade {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.img-fade--loaded {
+  opacity: 1;
 }
 
 :focus-visible {
@@ -145,26 +223,6 @@ img {
   }
 }
 
-// ── Cart ─────────────────────────────────────────────────────────────────
-@media (max-width: 580px) {
-  .cart-item {
-    flex-wrap: wrap;
-
-    &__name {
-      width: calc(100% - 72px);
-    }
-    &__price {
-      display: none;
-    } // redundant on mobile, lineTotal shows it
-    &__qty {
-      width: 56px;
-    }
-    &__total {
-      margin-left: auto;
-    }
-  }
-}
-
 // ── Product detail gallery ────────────────────────────────────────────────
 @media (max-width: 640px) {
   .product-detail {
@@ -177,20 +235,6 @@ img {
     &__thumbs {
       justify-content: center;
     }
-  }
-}
-
-// ── Order tracker ─────────────────────────────────────────────────────────
-@media (max-width: 480px) {
-  .order-track {
-    &__step span {
-      font-size: 0.65rem;
-    }
-  }
-
-  .order-card__header {
-    flex-direction: column;
-    gap: 8px;
   }
 }
 
@@ -298,15 +342,6 @@ img {
     }
   }
 
-  // Cart: compress on small screens
-  .cart-item {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .cart-item__price {
-    display: none;
-  }
-
   // Product detail: single column
   .product-layout {
     grid-template-columns: 1fr;
@@ -325,22 +360,6 @@ img {
   // Sell form: single column
   .sell-form__row {
     grid-template-columns: 1fr;
-  }
-
-  // Order tracker
-  .order-track::before {
-    display: none;
-  }
-  .order-track {
-    flex-direction: column;
-    gap: 8px;
-  }
-  .order-track__step {
-    flex-direction: row;
-    align-items: center;
-  }
-  .order-track__dot {
-    margin-right: 8px;
   }
 
   // Admin

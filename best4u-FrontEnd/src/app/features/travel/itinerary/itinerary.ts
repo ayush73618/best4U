@@ -1,7 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ApiService } from '../../../core/services/api.service';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface ItineraryItem {
@@ -41,9 +40,9 @@ export class Itinerary implements OnInit {
     return Array.from(groups.entries()).sort(([a], [b]) => a - b);
   });
 
-  constructor(private route: ActivatedRoute, private http: HttpClient) {
+  constructor(private route: ActivatedRoute, private http: ApiService) {
     this.tripId = Number(this.route.parent?.snapshot.paramMap.get('tripId'));
-    this.baseUrl = `${environment.apiBaseUrl}/travel/trips/${this.tripId}/itinerary`;
+    this.baseUrl = `/travel/trips/${this.tripId}/itinerary`;
   }
 
   ngOnInit(): void {

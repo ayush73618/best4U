@@ -7,6 +7,7 @@
 
 .calc-page {
   max-width: 440px;
+  @media (min-width: 1000px) { max-width: 1040px; }
   margin: 0 auto;
   padding: $space-6 $space-4;
 
@@ -20,7 +21,7 @@
     text-decoration: none;
 
     &:hover {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
     }
   }
 
@@ -47,7 +48,7 @@
     }
 
     &--active {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
       border-bottom-color: $color-brand;
     }
   }
@@ -65,6 +66,18 @@
   border: 1px solid $color-border;
   border-radius: $radius-md;
   padding: $space-5;
+
+  // Wide screens: inputs on the left, results on the right.
+  @media (min-width: 1000px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: $space-6;
+    align-items: start;
+    padding: $space-6;
+    > .calc__header, > .calc__validation, > .calc__hint, > .calc__alert, > .calc__disclaimer, > .calc__table { grid-column: 1 / -1; }
+    > .calc__field { grid-column: 1; }
+    > .calc__results { grid-column: 2; grid-row: 2 / span 12; margin-top: 0; }
+  }
 
   &__header {
     margin-bottom: $space-5;
@@ -139,7 +152,7 @@
     font-family: $font-body;
     font-size: $font-size-sm;
     color: #7a2b2b;
-    background: #f7e9e9;
+    background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
     padding: $space-2 $space-3;
     border-radius: $radius-sm;
     margin: 0 0 $space-4;
@@ -282,9 +295,26 @@
     font-family: $font-body;
     font-size: $font-size-sm;
     color: #7a2b2b;
-    background: #f7e9e9;
+    background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
     padding: $space-3;
     border-radius: $radius-sm;
     margin-top: $space-4;
+  }
+}
+
+// Wide screens, before any result exists: keep the right column from looking broken.
+@media (min-width: 1000px) {
+  .calc:not(:has(.calc__results))::after {
+    content: "Your results will appear here";
+    grid-column: 2;
+    grid-row: 2 / span 6;
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    border: 2px dashed $color-border;
+    border-radius: $radius-md;
+    color: $color-ink-muted;
+    font-family: $font-body;
+    font-size: $font-size-sm;
   }
 }

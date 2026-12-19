@@ -17,11 +17,13 @@
   position: relative;
   background: $color-surface-raised;
   border-radius: $radius-md;
-  padding: $space-6 $space-5 $space-5;
+  padding: 0;
   width: 100%;
-  max-width: 400px;
-  max-height: 90vh;
-  overflow-y: auto;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  max-height: 92vh;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 
   &__close {
@@ -77,11 +79,17 @@
     }
   }
 
+  &__code {
+    text-align: center;
+    letter-spacing: 0.5em;
+    font-size: 1.5rem !important;
+  }
+
   &__validation {
     font-family: $font-body;
     font-size: $font-size-sm;
     color: #7a2b2b;
-    background: #f7e9e9;
+    background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
     padding: $space-2 $space-3;
     border-radius: $radius-sm;
     margin: 0 0 $space-4;
@@ -118,10 +126,36 @@
     background: none;
     border: none;
     padding: 0;
-    color: $color-brand;
+    color: var(--b4u-brand-text);
     font-family: $font-body;
     font-size: $font-size-sm;
     cursor: pointer;
     text-decoration: underline;
   }
+}
+
+.auth-modal__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-modal__body { padding: $space-6 $space-5 $space-5; overflow-y: auto; max-height: 92vh; }
+.auth-modal__promo { display: none; }
+@media (min-width: 760px) {
+  .auth-modal { max-width: 800px; grid-template-columns: 5fr 6fr; min-height: 520px; }
+  .auth-modal__body { padding: $space-8 $space-6 $space-6; display: flex; flex-direction: column; justify-content: center; }
+  .auth-modal__promo {
+    display: flex; flex-direction: column; justify-content: center; gap: $space-4; padding: $space-8 $space-6;
+    background: linear-gradient(160deg, #0f5257, #0b3b3f); color: #fff;
+    h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+    ul { margin: 0; padding: 0; list-style: none; display: grid; gap: $space-3; font-size: 0.95rem; opacity: 0.92; }
+    li { padding-left: 1.6rem; position: relative; }
+    li::before { content: "✓"; position: absolute; left: 0; color: #ffb020; font-weight: 700; }
+  }
+  .auth-modal__logo { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; background: #ffb020; color: #3a2600; font-weight: 800; font-size: 1.2rem; }
 }

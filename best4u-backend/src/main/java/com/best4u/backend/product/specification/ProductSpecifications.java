@@ -31,6 +31,27 @@ public class ProductSpecifications {
         return (root, query, cb) -> cb.equal(root.get("status"), ProductStatus.APPROVED);
     }
 
+    public static Specification<Product> priceBetween(java.math.BigDecimal min, java.math.BigDecimal max) {
+        return (root, query, cb) -> {
+            var p = cb.conjunction();
+            if (min != null) p = cb.and(p, cb.greaterThanOrEqualTo(root.<java.math.BigDecimal>get("price"), min));
+            if (max != null) p = cb.and(p, cb.lessThanOrEqualTo(root.<java.math.BigDecimal>get("price"), max));
+            return p;
+        };
+    }
+
+    public static Specification<Product> inStockOnly(Boolean inStock) {
+        return Boolean.TRUE.equals(inStock)
+                ? (root, query, cb) -> cb.greaterThan(root.<Integer>get("stockQuantity"), 0)
+                : (root, query, cb) -> cb.conjunction();
+    }
+
+    public static Specification<Product> onSaleOnly(Boolean onSale) {
+        return Boolean.TRUE.equals(onSale)
+                ? (root, query, cb) -> cb.greaterThan(root.<Double>get("discountPercent"), 0.0)
+                : (root, query, cb) -> cb.conjunction();
+    }
+
     public static Specification<Product> belongsToSeller(Long sellerId) {
         return (root, query, cb) -> cb.equal(root.get("sellerId"), sellerId);
     }

@@ -8,11 +8,13 @@ import {
 } from "@angular/core";
 import { Router } from "@angular/router";
 import { NotificationService } from "../../../core/services/notification.service";
+import { Icon } from "../icon/icon";
 import { FADE_IN } from "../../../animations";
 
 @Component({
   selector: "app-notification-bell",
   standalone: true,
+  imports: [Icon],
   templateUrl: "./notification-bell.html",
   styleUrl: "./notification-bell.scss",
   animations: [FADE_IN],

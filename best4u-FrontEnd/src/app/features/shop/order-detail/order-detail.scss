@@ -1,0 +1,7 @@
+@use "assets/styles/shop" as *;
+@use "assets/styles/spacing" as *;
+
+.order-detail__back {
+  display: inline-block;
+  margin-bottom: $space-4;
+}

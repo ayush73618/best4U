@@ -1,1 +1,23 @@
 @use "assets/styles/shop" as *;
+
+:host { display: block; max-width: var(--b4u-page-max, 1320px); margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem; }
+.co-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem;
+  h1 { margin: 0; font-size: 1.75rem; } }
+.co-steps { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; color: var(--b4u-ink-muted, #5b6b6c); font-size: 0.9rem;
+  li { display: flex; align-items: center; gap: 0.4rem; }
+  li::before { content: counter(s); counter-increment: s; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--b4u-surface-sunken, #eef2f2); font-size: 0.75rem; font-weight: 600; }
+  counter-reset: s;
+  li.co-steps__done::before { background: var(--b4u-success, #1b7f4b); color: #fff; }
+  &__now { color: var(--b4u-ink, #0e2a2c); font-weight: 600; }
+  li.co-steps__now::before { background: var(--b4u-brand, #0f5257); color: #fff; } }
+.co-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.5rem; align-items: start; }
+.co-main { padding: 2rem; text-align: center; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+  h2 { margin: 0; } p { margin: 0; color: var(--b4u-ink-muted, #5b6b6c); } }
+.co-note { font-size: 0.85rem; }
+.co-summary { padding: 1.25rem; position: sticky; top: 7rem; h2 { margin: 0 0 0.75rem; font-size: 1.1rem; } }
+.co-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; max-height: 320px; overflow: auto;
+  li { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; }
+  small { color: var(--b4u-ink-muted, #5b6b6c); } }
+.co-total { display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--b4u-border, #dde5e5); font-size: 1.1rem; }
+.co-edit { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; }
+@media (max-width: 900px) { .co-layout { grid-template-columns: 1fr; } .co-summary { position: static; } }

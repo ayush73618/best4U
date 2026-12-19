@@ -3,7 +3,7 @@
 @use "assets/styles/spacing" as *;
 
 .admin-page {
-  max-width: 800px;
+  max-width: none;
   margin: 0 auto;
   padding: $space-6 $space-4;
 
@@ -19,7 +19,7 @@
     color: $color-ink-muted;
     text-decoration: none;
     &:hover {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
     }
   }
 
@@ -42,7 +42,7 @@
       color: $color-ink;
     }
     &--active {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
       border-bottom-color: $color-brand;
     }
   }
@@ -130,7 +130,7 @@
       color: $color-ink-muted;
       border: 1px solid $color-border;
       &:hover {
-        background: #fdecea;
+        background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
         color: #b3261e;
         border-color: #b3261e;
       }
@@ -207,5 +207,63 @@
     color: $color-ink;
     margin: 0;
     line-height: $line-height-normal;
+  }
+}
+
+.admin__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin__filter-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--b4u-border, #ccc);
+  border-radius: 8px;
+  background: var(--b4u-surface-raised, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+@media (min-width: 1200px) {
+  .admin__list:has(> .admin__item--card) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-3;
+    align-items: start;
+    list-style: none;
+    padding: 0;
+    .admin__item--card { margin-bottom: 0; }
+  }
+}
+
+// Status chips for admin order rows.
+.admin__status--paid, .admin__status--shipped, .admin__status--delivered {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  width: fit-content;
+}
+.admin__status--paid { background: #fff0d6; color: #8a5200 !important; }
+.admin__status--shipped { background: #dbeafe; color: #1e40af !important; }
+.admin__status--delivered { background: #dff3e8; color: #14653b !important; }
+
+// Orders list: one tidy row per order on wide screens.
+@media (min-width: 900px) {
+  .admin__item:not(.admin__item--card) {
+    align-items: center;
+    .admin__item-text {
+      display: grid;
+      grid-template-columns: 9rem 14rem 1fr;
+      align-items: center;
+      gap: $space-4;
+      flex: 1;
+    }
   }
 }

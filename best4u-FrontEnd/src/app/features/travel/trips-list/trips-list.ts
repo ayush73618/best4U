@@ -1,7 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { ApiService } from '../../../core/services/api.service';
 import { Router, RouterLink } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface Trip {
@@ -21,7 +20,7 @@ interface Trip {
   styleUrl: './trips-list.scss',
 })
 export class TripsList implements OnInit {
-  private readonly baseUrl = `${environment.apiBaseUrl}/travel/trips`;
+  private readonly baseUrl = `/travel/trips`;
 
   protected readonly trips = signal<Trip[]>([]);
   protected readonly loading = signal(true);
@@ -33,7 +32,7 @@ export class TripsList implements OnInit {
   protected readonly endDate = signal('');
   protected readonly currency = signal('USD');
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private http: ApiService, private router: Router) {}
 
   ngOnInit(): void {
     this.http.get<ApiResponse<Trip[]>>(this.baseUrl).subscribe((res) => {

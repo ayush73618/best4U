@@ -1,0 +1,108 @@
+@if (loading()) {
+<app-skeleton variant="list" [count]="2" />
+} @else if (notFound() || !order()) {
+<app-empty-state
+  icon="📦"
+  title="Order not found"
+  message="We couldn't find this order. It may not belong to your account."
+  actionLabel="Back to My Orders"
+  actionRoute="/shop/orders"
+  [actionPrimary]="true"
+/>
+} @else if (order(); as o) {
+<header class="page-header">
+  <div>
+    <h1 class="page-header__title">Order #{{ o.id }}</h1>
+    <p class="page-header__sub">
+      Placed on {{ o.createdAt | date: 'd MMM y' }}
+    </p>
+  </div>
+  <div>
+    <span class="status-pill" [ngClass]="'status-pill--' + o.status">
+      {{ statusLabel(o.status) }}
+    </span>
+  </div>
+</header>
+
+<a class="page-header__link order-detail__back" routerLink="/shop/orders"
+  >← Back to My Orders</a
+>
+
+<div class="cart-layout">
+  <section aria-label="Order items">
+    @if (isTrackable(o.status)) {
+    <div class="order-detail__panel">
+      <div class="order-track">
+        @for (step of steps; track step) {
+        <div
+          class="order-track__step"
+          [class.order-track__step--done]="isDone(o.status, step)"
+          [class.order-track__step--active]="o.status === step && step !== 'DELIVERED'"
+        >
+          <div class="order-track__dot"></div>
+          <span>{{ statusLabel(step) }}</span>
+        </div>
+        }
+      </div>
+      @if (nextStep(o); as ns) {
+      <p class="order-detail__next">{{ ns }}</p>
+      }
+    </div>
+    }
+
+    <div class="order-detail__items">
+      @for (item of o.items; track item.productId) {
+      <div class="order-detail__item">
+        <img loading="lazy" decoding="async"
+          class="order-detail__item-image"
+          [src]="imageFor(item)"
+          [alt]="item.productName"
+        />
+        <div class="order-detail__item-text">
+          <a [routerLink]="['/shop/products', item.productId]"
+            >{{ item.productName }}</a
+          >
+          @if (item.variantName) {
+          <small>{{ item.variantName }}</small>
+          }
+          <small
+            >{{ item.quantity }} × {{ item.priceAtPurchase | inr }}</small
+          >
+        </div>
+        <span class="order-detail__item-total"
+          >{{ item.quantity * item.priceAtPurchase | inr }}</span
+        >
+      </div>
+      }
+    </div>
+  </section>
+
+  <aside class="cart-summary" aria-label="Order summary">
+    <h2 class="cart-summary__title">Order Summary</h2>
+    <div class="cart-summary__row">
+      <span>Subtotal</span>
+      <span>{{ o.subtotal | inr }}</span>
+    </div>
+    @if (o.discountAmount > 0) {
+    <div class="cart-summary__row cart-summary__row--discount">
+      <span>Discount{{ o.couponCode ? ' (' + o.couponCode + ')' : '' }}</span>
+      <span>− {{ o.discountAmount | inr }}</span>
+    </div>
+    } @if (o.taxAmount > 0) {
+    <div class="cart-summary__row">
+      <span>Tax</span>
+      <span>{{ o.taxAmount | inr }}</span>
+    </div>
+    }
+    <div class="cart-summary__row">
+      <span>Delivery</span>
+      <span>{{ o.deliveryFee > 0 ? '₹' + (o.deliveryFee | number: '1.0-2') :
+        'Free' }}</span>
+    </div>
+    <div class="cart-summary__row cart-summary__row--total">
+      <span>Total</span>
+      <span>{{ o.totalAmount | inr }}</span>
+    </div>
+  </aside>
+</div>
+}

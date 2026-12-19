@@ -11,5 +11,8 @@ public enum OrderStatus {
     FAILED,
     CANCELLED,
     SHIPPED,
-    DELIVERED
+    DELIVERED,
+    // Money was captured but the items could no longer be reserved.
+    REFUND_REQUIRED,
+    REFUNDED
 }

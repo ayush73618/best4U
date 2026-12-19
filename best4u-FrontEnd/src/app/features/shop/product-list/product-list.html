@@ -1,40 +1,88 @@
-@if (loading()) {
-<app-skeleton variant="product-grid" [count]="8" />
-} @else if (products().length === 0) {
-<app-empty-state
-  icon="🔍"
-  title="No products found"
-  [message]="searchActive() ? 'Try a different search term or browse by category.' : 'No products in this category yet.'"
-  actionLabel="Browse all products"
-  actionRoute="/shop"
-/>
-} @else {
-<div class="shop-grid">
-  @for (product of products(); track product.id) {
-  <a class="product-card" [routerLink]="['/shop/products', product.id]">
-    <img
-      class="product-card__image"
-      [src]="imageFor(product)"
-      [alt]="product.name"
-    />
-    <span class="product-card__name">{{ product.name }}</span>
-    <span class="product-card__price"
-      >₹{{ product.price | number: '1.0-0' }}</span
-    >
-    @if (product.reviewCount > 0) {
-    <span class="product-card__rating">
-      {{ starsFor(product.averageRating) }}
-      <small>({{ product.reviewCount }})</small>
-    </span>
-    }
-    <span
-      class="product-card__stock"
-      [class.product-card__stock--out]="!product.inStock"
-    >
-      {{ product.inStock ? product.stockQuantity + ' in stock' : 'Out of stock'
-      }}
-    </span>
-  </a>
-  }
+<div class="plist">
+  <header class="plist__head">
+    <div>
+      <h1>{{ title() }}</h1>
+      @if (!loading() && !failed()) {
+      <p class="plist__count">{{ total() }} {{ total() === 1 ? 'product' : 'products' }}</p>
+      }
+    </div>
+    <div class="plist__tools">
+      <button class="btn btn--ghost btn--sm plist__filter-btn" type="button" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()">
+        <app-icon name="settings" [size]="16" /> Filters@if (activeFilterCount() > 0) { ({{ activeFilterCount() }}) }
+      </button>
+      <label class="plist__sort">
+        <span>Sort by</span>
+        <select [value]="sort()" (change)="update({ sort: $any($event.target).value })">
+          @for (s of SORTS; track s.value) {
+          <option [value]="s.value" [selected]="s.value === sort()">{{ s.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div class="plist__layout">
+    <aside class="filters" [class.filters--open]="filtersOpen()" aria-label="Filters">
+      <div class="filters__top">
+        <h2>Filters</h2>
+        @if (activeFilterCount() > 0 || search()) {
+        <button class="filters__clear" type="button" (click)="clearAll()">Clear all</button>
+        }
+      </div>
+
+      <section class="filters__group">
+        <h3>Category</h3>
+        <a class="filters__link" [class.filters__link--on]="!categoryId()" (click)="update({ categoryId: null })" role="button" tabindex="0" (keydown.enter)="update({ categoryId: null })">All categories</a>
+        @for (c of categories(); track c.id) {
+        <a class="filters__link" [class.filters__link--on]="categoryId() === '' + c.id" (click)="update({ categoryId: '' + c.id })" role="button" tabindex="0" (keydown.enter)="update({ categoryId: '' + c.id })">{{ c.name }}</a>
+        }
+      </section>
+
+      <section class="filters__group">
+        <h3>Price (₹)</h3>
+        <div class="filters__price">
+          <input type="number" min="0" inputmode="numeric" placeholder="Min" aria-label="Minimum price" [value]="minPrice()" (input)="minPrice.set($any($event.target).value)" (keydown.enter)="applyPrice()" />
+          <span>to</span>
+          <input type="number" min="0" inputmode="numeric" placeholder="Max" aria-label="Maximum price" [value]="maxPrice()" (input)="maxPrice.set($any($event.target).value)" (keydown.enter)="applyPrice()" />
+        </div>
+        <button class="btn btn--ghost btn--sm btn--block" type="button" (click)="applyPrice()">Apply</button>
+      </section>
+
+      <section class="filters__group">
+        <h3>Availability</h3>
+        <label class="filters__check"><input type="checkbox" [checked]="inStock()" (change)="update({ inStock: $any($event.target).checked ? 'true' : null })" /> In stock only</label>
+        <label class="filters__check"><input type="checkbox" [checked]="onSale()" (change)="update({ onSale: $any($event.target).checked ? 'true' : null })" /> On sale</label>
+      </section>
+    </aside>
+
+    <section class="plist__results" aria-live="polite">
+      @if (loading()) {
+      <app-skeleton variant="product-grid" [count]="8" />
+      } @else if (failed()) {
+      <app-empty-state icon="⚠️" title="Couldn't load products" message="Please check your connection and try again." />
+      <p class="plist__retry"><button class="btn btn--brand" type="button" (click)="retry()">Try again</button></p>
+      } @else if (products().length === 0) {
+      <app-empty-state
+        icon="🔍"
+        title="No products found"
+        message="Try removing a filter or searching for something else."
+        actionLabel="Clear filters"
+        actionRoute="/shop"
+      />
+      } @else {
+      <div class="product-grid">
+        @for (product of products(); track product.id; let i = $index) {
+        <app-product-card [product]="product" [index]="i" (add)="add($event)" />
+        }
+      </div>
+      @if (totalPages() > 1) {
+      <nav class="plist__pager" aria-label="Product pages">
+        <button class="btn btn--ghost" type="button" [disabled]="page() === 0" (click)="goTo(page() - 1)">Previous</button>
+        <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+        <button class="btn btn--ghost" type="button" [disabled]="page() + 1 >= totalPages()" (click)="goTo(page() + 1)">Next</button>
+      </nav>
+      }
+      }
+    </section>
+  </div>
 </div>
-}

@@ -1,19 +1,64 @@
-<header class="site-header">
-  <a class="site-header__logo" routerLink="/">Best4U</a>
+<header class="site-header" [class.site-header--portal]="roles.isPortalUser()">
+  <div class="site-header__main b4u-container">
+    <a class="site-header__logo" [routerLink]="roles.homePath()" aria-label="Best4U home">
+      <span class="site-header__mark" aria-hidden="true">B</span>Best4U
+    </a>
 
-  @if (showSearch()) {
-  <app-search-bar />
-  }
-
-  <nav class="site-header__actions" aria-label="Account">
-    <app-cart-badge />
-    @if (authService.isAuthenticated()) {
-    <app-notification-bell />
-    <app-account-menu />
-    } @else {
-    <button class="site-header__signin" type="button" (click)="openSignIn()">
-      Sign in
-    </button>
+    @if (roles.isPortalUser()) {
+    <span class="site-header__portal-label">{{ roles.isAdmin() ? 'Admin console' : 'Seller centre' }}</span>
     }
+
+    @if (showSearch() && !roles.isPortalUser()) {
+    <div class="site-header__search">
+      <app-search-bar />
+    </div>
+    }
+
+    <nav class="site-header__actions" aria-label="Account">
+      <button
+        class="site-header__icon-btn"
+        type="button"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.dark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      >
+        <app-icon [name]="theme.dark() ? 'sun' : 'moon'" />
+      </button>
+      @if (authService.isAuthenticated()) {
+      @if (!roles.isPortalUser()) {
+      <a class="site-header__orders" routerLink="/shop/orders">
+        <app-icon name="box" />
+        <span>Orders</span>
+      </a>
+      <app-cart-badge />
+      }
+      <app-notification-bell />
+      <app-account-menu />
+      } @else {
+      <button class="btn btn--brand btn--sm site-header__signin" type="button" (click)="openSignIn()">
+        <app-icon name="user" [size]="16" /> Sign in
+      </button>
+      <app-cart-badge />
+      }
+    </nav>
+  </div>
+
+  @if (showSearch() && !roles.isPortalUser()) {
+  <nav class="site-header__cats" aria-label="Categories">
+    <div class="b4u-container site-header__cats-row">
+      <a class="site-header__cat" routerLink="/shop" [queryParams]="{}" ariaCurrentWhenActive="page">
+        <app-icon name="grid" [size]="16" /> All products
+      </a>
+      <a class="site-header__cat site-header__cat--deal" routerLink="/shop" [queryParams]="{ onSale: true }">
+        <app-icon name="percent" [size]="16" /> Deals
+      </a>
+      @for (category of categories(); track category.id) {
+      <a class="site-header__cat" routerLink="/shop" [queryParams]="{ categoryId: category.id }">{{ category.name }}</a>
+      }
+      <span class="site-header__spacer"></span>
+      <a class="site-header__cat site-header__cat--quiet" routerLink="/sell">Sell on Best4U</a>
+      <a class="site-header__cat site-header__cat--quiet" routerLink="/tools">Tools</a>
+      <a class="site-header__cat site-header__cat--quiet" routerLink="/travel">Travel</a>
+    </div>
   </nav>
+  }
 </header>

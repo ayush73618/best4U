@@ -4,11 +4,29 @@ export interface Category {
   slug: string;
 }
 
+// A seller-defined option of a product (e.g. "M / Red") with its own price
+// and stock. price = what the customer pays; listPrice = before the sale.
+export interface ProductVariant {
+  id: number;
+  name: string;
+  price: number;
+  listPrice: number;
+  stockQuantity: number;
+  inStock: boolean;
+}
+
 export interface Product {
   id: number;
   name: string;
   description: string | null;
+  // What the customer pays (after any sale discount); "from" price when the
+  // product has variants.
   price: number;
+  listPrice: number;
+  discountPercent: number;
+  // Tax added on top at checkout, in percent (0 = none).
+  taxPercent: number;
+  variants: ProductVariant[];
   categoryId: number;
   stockQuantity: number;
   inStock: boolean;
@@ -23,15 +41,71 @@ export interface Product {
 export interface CartItem {
   id: number;
   productId: number;
+  variantId: number | null;
+  variantName: string | null;
   productName: string;
   unitPrice: number;
+  listPrice: number;
+  taxPercent: number;
   quantity: number;
   lineTotal: number;
   imageUrl: string | null;
+  sellerId: number | null;
+  sellerName: string | null;
+}
+
+// One seller's share of the cart, with its own delivery terms.
+export interface DeliveryGroup {
+  sellerId: number | null;
+  sellerName: string | null;
+  itemIds: number[];
+  subtotal: number;
+  deliveryFee: number;
+  freeDeliveryThreshold: number | null;
+  amountToFreeDelivery: number | null;
+  minDays: number | null;
+  maxDays: number | null;
+}
+
+// total = subtotal - discount + tax + deliveryFee. subtotal is at sale
+// prices, before any coupon.
+export interface CartSummary {
+  subtotal: number;
+  discount: number;
+  tax: number;
+  deliveryFee: number;
+  total: number;
+  couponCode: string | null;
+  couponError: string | null;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
+  groups: DeliveryGroup[];
+}
+
+export interface DeliverySettings {
+  deliveryFee: number;
+  freeDeliveryThreshold: number | null;
+  minDays: number | null;
+  maxDays: number | null;
+  defaultTaxPercent: number | null;
+}
+
+export interface Coupon {
+  id: number;
+  code: string;
+  type: "PERCENT" | "FLAT";
+  value: number;
+  minOrderAmount: number | null;
+  maxDiscount: number | null;
+  expiresAt: string | null;
+  usageLimit: number | null;
+  usedCount: number;
+  active: boolean;
 }
 
 export interface OrderItem {
   productId: number;
+  variantName: string | null;
   productName: string;
   quantity: number;
   priceAtPurchase: number;
@@ -51,12 +125,21 @@ export type OrderStatus =
   | "FAILED"
   | "CANCELLED"
   | "SHIPPED"
-  | "DELIVERED";
+  | "DELIVERED"
+  | "REFUND_REQUIRED"
+  | "REFUNDED";
 
 export interface Order {
   id: number;
   status: OrderStatus;
   totalAmount: number;
+  subtotal: number;
+  discountAmount: number;
+  taxAmount: number;
+  couponCode: string | null;
+  deliveryFee: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
   items: OrderItem[];
   createdAt: string;
 }

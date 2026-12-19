@@ -1,5 +1,7 @@
 package com.best4u.backend.travel.budget.dto;
 
+import java.math.BigDecimal;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -14,5 +16,5 @@ public class BudgetItemRequest {
 
     @NotNull(message = "Enter an amount.")
     @Positive(message = "Amount must be greater than 0.")
-    private Double amount;
+    private BigDecimal amount;
 }

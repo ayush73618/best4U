@@ -1,0 +1,104 @@
+.dash {
+  &__head {
+    margin-bottom: 22px;
+
+    h1 {
+      font-size: 1.7rem;
+    }
+    p {
+      margin: 6px 0 0;
+      color: var(--b4u-ink-muted);
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+  }
+
+  &__tile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "icon label" "value value" "hint hint";
+    column-gap: 12px;
+    row-gap: 4px;
+    align-items: center;
+    padding: 18px;
+    background: var(--b4u-surface-raised);
+    border: 1px solid var(--b4u-border);
+    border-radius: var(--b4u-radius);
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.2s, transform 0.2s;
+
+    &:hover {
+      box-shadow: var(--b4u-shadow);
+      transform: translateY(-2px);
+    }
+
+    &--warn {
+      border-color: var(--b4u-deal);
+    }
+  }
+
+  &__icon {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--b4u-brand-soft);
+    color: var(--b4u-brand-text);
+  }
+
+  &__tile--warn &__icon {
+    background: var(--b4u-deal-bg);
+    color: var(--b4u-deal);
+  }
+
+  &__label {
+    grid-area: label;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--b4u-ink-muted);
+  }
+
+  &__value {
+    grid-area: value;
+    margin-top: 8px;
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  &__hint {
+    grid-area: hint;
+    font-size: 0.78rem;
+    color: var(--b4u-ink-muted);
+  }
+
+  &__skeleton {
+    display: inline-block;
+    width: 90px;
+    height: 1.6rem;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--b4u-surface-sunken) 25%, var(--b4u-border) 50%, var(--b4u-surface-sunken) 75%);
+    background-size: 600px 100%;
+    animation: shimmer 1.4s infinite linear;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  &__error {
+    padding: 16px;
+    border-radius: var(--b4u-radius);
+    background: var(--b4u-danger-bg);
+    color: var(--b4u-danger);
+  }
+}

@@ -1,139 +1,102 @@
 # Best4U Frontend
 
-Angular 22 application for the Best4U product suite. The app is built with standalone components, lazy-loaded feature routes, and Angular Material for select/input-heavy tool UIs.
-
-## Overview
-
-This frontend powers a multi-area utility platform with modules for:
-
-- Home / app landing
-- Tools and calculators
-- Money calculators and financial planning
-- Work productivity features
-- Auth flow
-- Code utilities
-- Document tools (PDF, image processing)
-- Travel planning tools
-
-The app uses a modular route structure under `src/app/features` so each product area can grow independently.
+Angular 22 application for Best4U: a marketplace (shoppers, a seller portal, an admin console) plus a toolbox (money calculators, work tools, document tools, developer tools, trip planner). It uses standalone components, signals, zoneless change detection and lazy-loaded routes. See the repository root [README](../README.md) for the full-stack setup.
 
 ## Tech stack
 
-- Angular 22
-- Angular Material
-- RxJS
-- TypeScript
-- Standalone components
-- Signals for local component state
-- Zone-less change detection
-- HttpClient for API calls
+- Angular 22 (standalone components, signals, zoneless), TypeScript, RxJS
+- Angular Material for select/input-heavy tool screens
+- SCSS with CSS custom properties (`--b4u-*`) for light and dark themes
+- Vitest for unit tests (`ng test`)
+- Playwright + axe-core (outside the repo) for end-to-end and accessibility checks
 
 ## Getting started
 
 ```bash
 npm install
-npm start
+npm start                    # http://localhost:4200  (needs the backend on :8080)
+npm run build                # production build -> dist/best4u-frontend/browser
+npx ng test --watch=false    # unit tests
 ```
 
-Then open:
-
-```text
-http://localhost:4200
-```
-
-Production build:
-
-```bash
-npm run build
-```
+The API address is in `src/environments/environment.ts` (`apiBaseUrl: http://localhost:8080/api`; `serverOrigin` is used to resolve uploaded image paths).
 
 ## Project structure
 
 ```text
-src/
-├── app/
-│   ├── core/
-│   │   ├── auth/
-│   │   ├── guards/
-│   │   ├── interceptors/
-│   │   ├── models/
-│   │   └── services/
-│   ├── features/
-│   │   ├── auth/
-│   │   ├── calculator/
-│   │   ├── code/
-│   │   ├── docs/
-│   │   ├── home/
-│   │   ├── money/
-│   │   ├── tools/
-│   │   ├── travel/
-│   │   └── work/
-│   ├── layout/
-│   ├── platform/
-│   ├── shared/
-│   ├── app.config.ts
-│   ├── app.routes.ts
-│   ├── app.ts
-│   └── app.html
-│
-├── assets/
-│   └── styles/
-├── environments/
-├── main.ts
-└── styles.scss
+src/app/
+├── core/
+│   ├── auth/          AuthService, AuthModalService, RoleService
+│   ├── guards/        authGuard, adminGuard, sellerGuard, shopperGuard
+│   ├── interceptors/  authInterceptor (Bearer token + refresh), errorInterceptor
+│   ├── models/        API and domain types
+│   └── services/      Api, Cart, QuickAdd, Image, Notification, Toast, Theme, currency, ...
+├── layout/            header (storefront + portal variants), footer, category bar
+├── shared/
+│   ├── components/    icon, stars, product-card, portal-shell, portal-dashboard, tab-shell,
+│   │                  auth-modal, account-menu, cart-badge, notification-bell, search-bar,
+│   │                  empty-state, skeleton, toast, ...
+│   ├── directives/    reveal
+│   └── pipes/         inr (₹ formatting)
+└── features/
+    ├── home/          marketplace home
+    ├── shop/          product list, product detail, cart, checkout, orders, order detail
+    ├── seller/        seller portal (dashboard, listings, new product, orders, coupons, delivery)
+    ├── admin/         admin console (dashboard, sellers, products, orders, delivery, coupons)
+    ├── sell/          "become a seller" landing and application
+    ├── profile/       account page
+    ├── money/ work/ docs/ code/ travel/ tools/   the toolbox
+src/assets/styles/     _design.scss (tokens, utilities), colour/typography/spacing partials, per-area partials
 ```
 
-## Routing model
+## Routes
 
-The app uses a route-first structure. Top-level routes are registered in `src/app/app.routes.ts` and feature-specific child routes are defined in each feature module.
+| Route | Area | Guard |
+|---|---|---|
+| `/` | Home | none |
+| `/shop`, `/shop/products/:id` | Catalogue | none |
+| `/shop/cart`, `/shop/checkout`, `/shop/orders`, `/shop/orders/:id` | Shopping | `shopperGuard` (guests get the sign-in dialog; admins and sellers are sent to their portal) |
+| `/sell` | Seller landing and application | none |
+| `/seller/*` | Seller portal | `sellerGuard` (approved seller) |
+| `/admin/*` | Admin console | `adminGuard` |
+| `/profile` | Account | `authGuard` |
+| `/money`, `/docs`, `/code`, `/tools` | Tools | none |
+| `/work`, `/travel` | Personal tools | `authGuard` |
 
-Current major routes include:
+Legacy paths (`/shop/my-listings`, `/shop/sell`, `/shop/coupons`, `/shop/delivery-settings`, `/auth/login`, `/auth/register`) redirect or open the sign-in dialog.
 
-- `/` → home
-- `/tools` → tool shell
-- `/money` → calculators and financial tools
-- `/work` → productivity workflows
-- `/auth` → login/register
-- `/docs` → PDF / image tools
-- `/code` → developer utilities
-- `/travel` → trip planner and travel utilities
+## Design system
 
-Examples:
+Defined in `src/assets/styles/_design.scss`:
 
-- `src/app/features/money/money.routes.ts`
-- `src/app/features/docs/docs.routes.ts`
-- `src/app/features/code/code.routes.ts`
-- `src/app/features/travel/travel.routes.ts`
+- **Tokens:** brand teal, warm accent (`--b4u-cta`), deal red, success, star, surfaces, radii, shadows, `--b4u-page-max` (1320px), all with dark-theme values.
+- **Utilities:** `.b4u-container`, `.btn` (+ `--cta`, `--brand`, `--ghost`, `--lg`, `--sm`, `--block`), `.surface-card`, `.badge`, `.chip`, `.price`, `.section-head`, `.product-grid`.
+- **Components:** `<app-icon name="cart">`, `<app-stars>`, `<app-product-card [product]>`, `PortalShell`, `PortalDashboard`, and the `inr` pipe.
 
-## Current implementation status
+Large-screen rules: content is centred in a 1320px column; checkout/cart/profile/forms use two columns on wide screens; tool pages put inputs and results side by side; everything collapses to one column on phones.
 
-This project is not just stubbed scaffolding anymore. It already contains usable feature implementations across several domains, including:
+## Conventions
 
-- Money calculators (EMI, SIP, PPF, RD, FD, SWP)
-- PDF tools (merge, split, compress)
-- Image tools
-- Travel planners (trip list, itinerary, packing, budget, notes)
-- Code utilities (JSON formatter, JWT decoder, hash generator, URL encoder, UUID generator, etc.)
+- Standalone components; `loadComponent` / `loadChildren` for lazy routes.
+- Signals for local state (`signal`, `computed`); no global store.
+- API URLs only through `ApiService` and environment config; images only through `ImageService`.
+- Money is formatted with the `inr` pipe; the server calculates prices, the UI only displays them.
+- Reuse tokens and utilities from `_design.scss` instead of hard-coding colours and spacing.
+- Auth forms are real `<form>`s with `autocomplete` attributes so browsers can save credentials.
 
-The app is organized to keep each product area self-contained while sharing common layout and utility logic.
+## How to add a feature
 
-## Architecture conventions
+1. Create a folder under `src/app/features/<name>` with a `<name>.routes.ts`.
+2. Register it in `src/app/app.routes.ts` with `loadChildren`.
+3. Add a shell component if it has several pages (`TabShell` for tab-style areas, `PortalShell` for sidebar portals).
+4. Reuse `core` and `shared`; add guards in the route file.
+5. Check the page at 390px, 1440px and 2560px in light and dark.
 
-- Standalone components are the default pattern.
-- Feature modules are lazy-loaded through route files.
-- Shared logic belongs in `core` and `shared`.
-- Domain utilities and API-facing services live in `core/services` and `core/models`.
-- Styling is centralized into SCSS style partials under `src/assets/styles`.
-- UI behavior is kept in component logic and signals, not in a global store.
+## Quality checks
 
-## Development notes
+```bash
+npm run build                 # no errors; budgets produce warnings only
+npx ng test --watch=false     # 6 unit tests
+```
 
-- Prefer local state with signals for component-level data.
-- Use `loadComponent` / `loadChildren` for lazy routes.
-- Keep cross-cutting logic in `core/` and reusable UI in `shared/`.
-- Avoid adding one-off state to unrelated features.
-- Reuse shared design tokens from `src/assets/styles` rather than hardcoding repeated colors and spacing.
-
-## Future direction
-
-The frontend is designed to grow as a modular product suite. New areas should be added as route-based feature modules rather than by expanding the root app shell.
+Also worth running before a release: an axe audit (0 serious/critical in both themes) and a 390px overflow check.

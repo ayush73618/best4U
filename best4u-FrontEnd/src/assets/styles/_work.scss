@@ -8,6 +8,7 @@
 
 .work-page {
   max-width: 480px;
+  @media (min-width: 1000px) { max-width: 760px; }
   margin: 0 auto;
   padding: $space-6 $space-4;
 
@@ -21,7 +22,7 @@
     text-decoration: none;
 
     &:hover {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
     }
   }
 
@@ -61,7 +62,7 @@
     }
 
     &--active {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
       border-bottom-color: $color-brand;
     }
   }
@@ -262,5 +263,15 @@
       color: $color-accent;
       font-weight: $font-weight-medium;
     }
+  }
+}
+
+@media (min-width: 1000px) {
+  .work__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: $space-3;
+    list-style: none;
+    padding: 0;
   }
 }

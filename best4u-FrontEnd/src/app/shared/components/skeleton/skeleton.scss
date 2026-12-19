@@ -15,7 +15,7 @@
   background: linear-gradient(
     90deg,
     $color-border 25%,
-    darken($color-border, 4%) 50%,
+    color-mix(in srgb, $color-border, black 6%) 50%,
     $color-border 75%
   );
   background-size: 1200px 100%;

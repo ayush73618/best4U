@@ -1,5 +1,7 @@
 package com.best4u.backend.order.dto;
 
+import java.math.BigDecimal;
+
 import lombok.Builder;
 import lombok.Value;
 
@@ -11,5 +13,5 @@ public class CheckoutResponse {
     Long orderId;
     String razorpayOrderId;
     String razorpayKeyId;
-    Double amount;
+    BigDecimal amount;
 }

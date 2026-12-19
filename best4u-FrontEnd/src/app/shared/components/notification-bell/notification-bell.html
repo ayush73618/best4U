@@ -5,7 +5,8 @@
     (click)="toggle()"
     aria-label="Notifications"
   >
-    🔔 @if (notifService.unreadCount() > 0) {
+    <app-icon name="bell" [size]="22" />
+    @if (notifService.unreadCount() > 0) {
     <span class="notif-bell__count">{{ notifService.unreadCount() }}</span>
     }
   </button>
@@ -15,7 +16,12 @@
     <div class="notif-bell__header">
       <strong>Notifications</strong>
     </div>
-    @if (notifService.notifications().length === 0) {
+    @if (notifService.loadFailed()) {
+    <p class="notif-bell__empty" role="alert">
+      Couldn't load notifications.
+      <button type="button" (click)="notifService.loadNotifications()">Try again</button>
+    </p>
+    } @else if (notifService.notifications().length === 0) {
     <p class="notif-bell__empty">No notifications yet.</p>
     } @else { @for (n of notifService.notifications(); track n.id) {
     <button

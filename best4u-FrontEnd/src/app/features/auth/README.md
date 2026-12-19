@@ -1,7 +1,5 @@
 # features/auth
 
-Login and register pages — replaces React's `Login.js`/`SignUp.js`.
+Sign-in and registration are handled by the dialog in `shared/components/auth-modal` (two-panel on desktop, with an emailed-code step). `auth.routes.ts` keeps old `/auth/login` and `/auth/register` links working by opening the dialog.
 
-**Blocked on:** `core/auth` and the API contract (Step 3), same reason —
-no point building this against the current plaintext-password,
-roles-less backend.
+`password/` holds the pages reached from emails: forgot password, reset password and verify email.

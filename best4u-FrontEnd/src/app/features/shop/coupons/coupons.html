@@ -1,0 +1,146 @@
+<section class="coupons" aria-label="Coupons">
+  <h1 class="coupons__title">{{ title }}</h1>
+  <p class="coupons__intro">{{ intro }}</p>
+
+  <div class="coupons__form">
+    <h2 class="coupons__form-title">
+      {{ editingId() ? 'Edit coupon' : 'New coupon' }}
+    </h2>
+
+    <div class="coupons__row">
+      <div class="coupons__field">
+        <label for="cpCode">Code</label>
+        <input
+          id="cpCode"
+          type="text"
+          maxlength="20"
+          placeholder="e.g. WELCOME10"
+          [value]="code()"
+          (input)="code.set($any($event.target).value)"
+        />
+      </div>
+      <div class="coupons__field">
+        <label for="cpType">Type</label>
+        <select
+          id="cpType"
+          [value]="type()"
+          (change)="type.set($any($event.target).value)"
+        >
+          <option value="PERCENT">Percent off</option>
+          <option value="FLAT">Flat amount off</option>
+        </select>
+      </div>
+      <div class="coupons__field">
+        <label for="cpValue">{{ type() === 'PERCENT' ? 'Percent' : 'Amount (₹)' }}</label>
+        <input
+          id="cpValue"
+          type="number"
+          min="0"
+          [value]="value()"
+          (input)="value.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="coupons__row">
+      <div class="coupons__field">
+        <label for="cpMin">Minimum order (₹, optional)</label>
+        <input
+          id="cpMin"
+          type="number"
+          min="0"
+          [value]="minOrder()"
+          (input)="minOrder.set($any($event.target).value)"
+        />
+      </div>
+      @if (type() === 'PERCENT') {
+      <div class="coupons__field">
+        <label for="cpMax">Maximum discount (₹, optional)</label>
+        <input
+          id="cpMax"
+          type="number"
+          min="0"
+          [value]="maxDiscount()"
+          (input)="maxDiscount.set($any($event.target).value)"
+        />
+      </div>
+      }
+      <div class="coupons__field">
+        <label for="cpExpires">Expires on (optional)</label>
+        <input
+          id="cpExpires"
+          type="date"
+          [value]="expires()"
+          (input)="expires.set($any($event.target).value)"
+        />
+      </div>
+      <div class="coupons__field">
+        <label for="cpLimit">Usage limit (optional)</label>
+        <input
+          id="cpLimit"
+          type="number"
+          min="1"
+          [value]="usageLimit()"
+          (input)="usageLimit.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <label class="coupons__check">
+      <input
+        type="checkbox"
+        [checked]="active()"
+        (change)="active.set($any($event.target).checked)"
+      />
+      Active
+    </label>
+
+    @if (errorMessage()) {
+    <p class="coupons__error">{{ errorMessage() }}</p>
+    }
+
+    <div class="coupons__actions">
+      <button
+        class="shop-button"
+        type="button"
+        [disabled]="saving()"
+        (click)="save()"
+      >
+        {{ saving() ? 'Saving...' : (editingId() ? 'Save coupon' : 'Create coupon') }}
+      </button>
+      @if (editingId()) {
+      <button class="shop-button shop-button--ghost" type="button" (click)="resetForm()">
+        Cancel
+      </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+  <p class="coupons__intro">Loading…</p>
+  } @else if (coupons().length === 0) {
+  <p class="coupons__intro">No coupons yet.</p>
+  } @else {
+  <div class="coupons__list">
+    @for (c of coupons(); track c.id) {
+    <div class="coupons__item">
+      <div>
+        <strong>{{ c.code }}</strong>
+        <span class="coupons__meta"
+          >{{ describe(c) }}
+          @if (c.minOrderAmount) { · min {{ c.minOrderAmount | inr }} }
+          @if (c.maxDiscount) { · up to {{ c.maxDiscount | inr }} }
+          @if (c.expiresAt) { · expires {{ c.expiresAt | date: 'd MMM y' }} }
+          · used {{ c.usedCount }}{{ c.usageLimit ? ' / ' + c.usageLimit : '' }}
+          @if (!c.active) { · inactive }
+        </span>
+      </div>
+      <div class="coupons__item-actions">
+        <button type="button" (click)="edit(c)">Edit</button>
+        <button type="button" class="coupons__delete" (click)="remove(c)">Delete</button>
+      </div>
+    </div>
+    }
+  </div>
+  }
+</section>

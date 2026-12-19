@@ -1,29 +1,39 @@
-/* cart-badge.scss */
-@use "assets/styles/colors" as *;
-@use "assets/styles/spacing" as *;
-
 .cart-badge {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--b4u-radius-sm);
+  color: var(--b4u-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
   text-decoration: none;
-  font-size: 1.2rem;
-  padding: $space-1;
+
+  &:hover {
+    background: var(--b4u-surface-sunken);
+  }
 
   &__count {
     position: absolute;
-    top: -4px;
-    right: -6px;
-    background: $color-brand;
-    color: #fff;
-    font-size: 0.65rem;
-    font-weight: 700;
-    border-radius: $radius-pill;
-    min-width: 16px;
-    height: 16px;
+    top: 0;
+    left: 22px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--b4u-cta);
+    color: var(--b4u-cta-ink);
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  @media (max-width: 760px) {
+    &__label {
+      display: none;
+    }
   }
 }

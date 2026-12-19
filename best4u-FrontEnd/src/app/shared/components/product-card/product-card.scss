@@ -1,0 +1,97 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--b4u-surface-raised);
+  border: 1px solid var(--b4u-border);
+  border-radius: var(--b4u-radius);
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+
+  &:hover {
+    box-shadow: var(--b4u-shadow);
+    transform: translateY(-3px);
+    border-color: transparent;
+  }
+
+  &__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--b4u-surface-sunken);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+  }
+
+  &:hover &__media img {
+    transform: scale(1.06);
+  }
+
+  &__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+  }
+
+  &__soldout {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 6px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: rgba(16, 35, 31, 0.78);
+    color: #fff;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px 14px;
+    flex: 1;
+  }
+
+  &__name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    color: var(--b4u-ink);
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.7em;
+
+    &:hover {
+      color: var(--b4u-brand-text);
+    }
+  }
+
+  &__new {
+    font-size: 0.78rem;
+    color: var(--b4u-ink-muted);
+  }
+
+  &__seller {
+    font-size: 0.78rem;
+    color: var(--b4u-ink-muted);
+  }
+
+  &__add {
+    margin: 0 14px 14px;
+  }
+}

@@ -14,4 +14,5 @@ export class EmptyState {
   @Input({ required: true }) message!: string;
   @Input() actionLabel?: string;
   @Input() actionRoute?: string;
+  @Input() actionPrimary = false;
 }

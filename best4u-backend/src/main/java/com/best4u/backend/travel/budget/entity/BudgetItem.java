@@ -1,5 +1,7 @@
 package com.best4u.backend.travel.budget.entity;
 
+import java.math.BigDecimal;
+
 import com.best4u.backend.common.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,5 +26,5 @@ public class BudgetItem extends BaseEntity {
     private String description;
 
     @Column(nullable = false)
-    private Double amount;
+    private BigDecimal amount;
 }

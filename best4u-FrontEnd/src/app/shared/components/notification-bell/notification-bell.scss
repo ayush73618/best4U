@@ -7,21 +7,27 @@
 
   &__btn {
     position: relative;
+    display: inline-flex;
     background: none;
     border: none;
-    font-size: 1.2rem;
+    color: var(--b4u-ink);
     cursor: pointer;
-    padding: $space-1;
+    padding: 8px 10px;
+    border-radius: var(--b4u-radius-sm);
     line-height: 1;
+
+    &:hover {
+      background: var(--b4u-surface-sunken);
+    }
   }
 
   &__count {
     position: absolute;
-    top: -4px;
-    right: -6px;
-    background: #b3261e;
-    color: #fff;
-    font-size: 0.6rem;
+    top: 2px;
+    right: 2px;
+    background: var(--b4u-deal);
+    color: var(--b4u-surface-raised);
+    font-size: 0.65rem;
     font-weight: $font-weight-bold;
     border-radius: $radius-pill;
     min-width: 16px;

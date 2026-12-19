@@ -1,6 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ApiService } from '../../../core/services/api.service';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface Note {
@@ -16,7 +15,7 @@ interface Note {
   styleUrl: './notes.scss',
 })
 export class Notes implements OnInit {
-  private readonly baseUrl = `${environment.apiBaseUrl}/work/notes`;
+  private readonly baseUrl = `/work/notes`;
 
   protected readonly notes = signal<Note[]>([]);
   protected readonly loading = signal(true);
@@ -30,7 +29,7 @@ export class Notes implements OnInit {
   protected readonly draftBody = signal('');
   protected readonly errorMessage = signal<string | null>(null);
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: ApiService) {}
 
   ngOnInit(): void {
     this.http.get<ApiResponse<Note[]>>(this.baseUrl).subscribe((res) => {

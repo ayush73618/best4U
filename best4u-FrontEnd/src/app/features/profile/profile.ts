@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, signal } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { ApiService } from "../../core/services/api.service";
 import { RouterLink } from "@angular/router";
-import { environment } from "../../../environments/environment";
 import { ApiResponse } from "../../core/models/api-response.model";
 import { AuthService } from "../../core/auth/auth.service";
+import { RoleService } from "../../core/auth/role.service";
 import { ToastService } from "../../core/services/toast.service";
 import { ProfileResponse } from "../../core/models/user.model";
 
@@ -15,8 +15,9 @@ import { ProfileResponse } from "../../core/models/user.model";
   styleUrl: "./profile.scss",
 })
 export class Profile implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiService);
   protected readonly authService = inject(AuthService);
+  protected readonly roles = inject(RoleService);
   private readonly toast = inject(ToastService);
 
   protected readonly profile = signal<ProfileResponse | null>(null);
@@ -36,7 +37,7 @@ export class Profile implements OnInit {
     this.http
       .get<
         ApiResponse<ProfileResponse>
-      >(`${environment.apiBaseUrl}/auth/profile`)
+      >(`/auth/profile`)
       .subscribe({
         next: (res) => {
           this.profile.set(res.data);
@@ -45,6 +46,13 @@ export class Profile implements OnInit {
         },
         error: () => this.loading.set(false),
       });
+  }
+
+  protected resendVerification(): void {
+    this.http.post('/auth/resend-verification', {}).subscribe({
+      next: () => this.toast.success('Confirmation email sent. Check your inbox.'),
+      error: (err: Error) => this.toast.error(err.message),
+    });
   }
 
   private prefill(p: ProfileResponse): void {
@@ -72,7 +80,7 @@ export class Profile implements OnInit {
     this.http
       .put<
         ApiResponse<{ token: string; firstName: string; lastName: string }>
-      >(`${environment.apiBaseUrl}/auth/profile`, { firstName: this.firstName(), lastName: this.lastName(), mobileNumber: this.mobileNumber() || null })
+      >(`/auth/profile`, { firstName: this.firstName(), lastName: this.lastName(), mobileNumber: this.mobileNumber() || null })
       .subscribe({
         next: (res) => {
           this.saving.set(false);

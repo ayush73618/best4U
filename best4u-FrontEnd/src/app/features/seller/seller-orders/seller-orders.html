@@ -1,0 +1,36 @@
+<h1 style="margin-bottom: 16px">Orders received</h1>
+
+@if (loading()) {
+<p class="shop-empty">Loading orders...</p>
+} @else if (orders().length === 0) {
+<p class="shop-empty">No paid orders for your products yet. You will get a notification when one arrives.</p>
+} @else {
+<ul class="seller-orders">
+  @for (order of orders(); track order.id) {
+  <li class="seller-orders__card">
+    <div class="seller-orders__head">
+      <strong>Order #{{ order.id }}</strong>
+      <span class="seller-orders__meta">{{ order.createdAt | date: 'medium' }}</span>
+      <span class="seller-orders__status">{{ order.status }}</span>
+    </div>
+    <ul class="seller-orders__lines">
+      @for (item of order.items; track $index) {
+      <li>
+        {{ item.quantity }} × {{ item.productName }}
+        @if (item.variantName) { ({{ item.variantName }}) }
+        <span class="seller-orders__meta">{{ item.priceAtPurchase | inr }} each</span>
+      </li>
+      }
+    </ul>
+    <div class="seller-orders__foot">
+      <span>Your items: {{ lineTotal(order) | inr }}</span>
+      @if (order.status === 'PAID') {
+      <button class="shop-button" type="button" (click)="advance(order)">Mark shipped</button>
+      } @else if (order.status === 'SHIPPED') {
+      <button class="shop-button" type="button" (click)="advance(order)">Mark delivered</button>
+      }
+    </div>
+  </li>
+  }
+</ul>
+}

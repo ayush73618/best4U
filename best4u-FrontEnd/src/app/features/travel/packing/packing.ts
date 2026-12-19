@@ -1,7 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ApiService } from '../../../core/services/api.service';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface PackingItem {
@@ -24,9 +23,9 @@ export class Packing implements OnInit {
   protected readonly loading = signal(true);
   protected readonly newItemText = signal('');
 
-  constructor(private route: ActivatedRoute, private http: HttpClient) {
+  constructor(private route: ActivatedRoute, private http: ApiService) {
     this.tripId = Number(this.route.parent?.snapshot.paramMap.get('tripId'));
-    this.baseUrl = `${environment.apiBaseUrl}/travel/trips/${this.tripId}/packing`;
+    this.baseUrl = `/travel/trips/${this.tripId}/packing`;
   }
 
   ngOnInit(): void {

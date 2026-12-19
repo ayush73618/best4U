@@ -76,6 +76,7 @@ public class UserServiceImpl implements UserService {
                 .email(user.getEmail())
                 .mobileNumber(user.getMobileNumber())
                 .roles(user.getRoles())
+                .emailVerified(user.isEmailVerified())
                 .sellerStatus(user.getSellerStatus())
                 .build();
     }

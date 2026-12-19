@@ -1,5 +1,3 @@
 # shared/directives
 
-Reusable attribute/structural directives shared across features (e.g. a
-`clickOutside` directive for dropdowns/modals). Empty until a real need
-shows up — not pre-built speculatively.
+- `reveal.directive.ts` - scroll-reveal animation (`appReveal`, with an optional stagger index) and the fade-in image helper (`appFade`). Both respect `prefers-reduced-motion`.

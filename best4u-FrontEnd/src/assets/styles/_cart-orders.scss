@@ -1,0 +1,722 @@
+// Cart, My Orders and order-details styles. Loaded once, globally, from
+// styles.scss (not per component), so these rules are not duplicated into
+// every shop component stylesheet.
+@use "colors" as *;
+@use "typography" as *;
+@use "spacing" as *;
+
+// ── Page header (cart, orders) ───────────────────────────────────────────
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-bottom: $space-5;
+
+  &__title {
+    font-family: $font-display;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    margin: 0 0 $space-1;
+  }
+
+  &__sub {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: $color-ink-muted;
+    margin: 0;
+  }
+
+  &__link {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: var(--b4u-brand-text);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// ── Cart ──────────────────────────────────────────────────────────────────
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: $space-5;
+  align-items: start;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cart-group {
+  background: $color-surface-raised;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: 0 1px 3px rgba(16, 35, 31, 0.05);
+  margin-bottom: $space-4;
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $space-1 $space-3;
+    padding: $space-3 $space-4;
+    background: $color-surface;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__seller {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+  }
+
+  &__meta {
+    font-family: $font-body;
+    font-size: $font-size-xs;
+    color: $color-ink-muted;
+  }
+}
+
+.free-progress {
+  padding: $space-3 $space-4 0;
+
+  &__text {
+    font-family: $font-body;
+    font-size: $font-size-xs;
+    color: $color-ink-muted;
+    margin: 0 0 6px;
+  }
+
+  &__bar {
+    height: 6px;
+    background: $color-border;
+    border-radius: $radius-pill;
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    background: $color-brand;
+    border-radius: $radius-pill;
+    transition: width 0.3s ease;
+  }
+
+  &--done &__text {
+    color: var(--b4u-brand-text);
+    font-weight: $font-weight-medium;
+  }
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) auto;
+  gap: $space-4;
+  padding: $space-4;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &__image {
+    display: block;
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: $radius-sm;
+    background: $color-surface;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-2;
+    min-width: 0;
+  }
+
+  &__name {
+    font-family: $font-body;
+    font-weight: $font-weight-medium;
+    color: $color-ink;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--b4u-brand-text);
+    }
+  }
+
+  &__price {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: $color-ink-muted;
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-2;
+  }
+
+  &__total {
+    font-family: $font-body;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-base;
+  }
+
+  &__remove {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: $color-ink-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: #b3261e;
+      text-decoration: underline;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  @media (max-width: 520px) {
+    grid-template-columns: 64px minmax(0, 1fr);
+
+    &__image {
+      width: 64px;
+      height: 64px;
+    }
+
+    &__side {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: $color-surface-raised;
+  border: 1px solid $color-border;
+  border-radius: $radius-pill;
+  overflow: hidden;
+
+  button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: $color-ink;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: $color-surface;
+    }
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    min-width: 32px;
+    text-align: center;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+  }
+}
+
+// Order summary: shared by the cart and the order details page.
+.cart-summary {
+  position: sticky;
+  top: $space-4;
+  background: $color-surface-raised;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: 0 2px 8px rgba(16, 35, 31, 0.06);
+  padding: $space-5;
+
+  @media (max-width: 860px) {
+    position: static;
+  }
+
+  &__title {
+    font-family: $font-display;
+    font-size: $font-size-lg;
+    margin: 0 0 $space-4;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: $space-2 0;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: $color-ink-muted;
+
+    span:last-child {
+      color: $color-ink;
+      font-weight: $font-weight-medium;
+    }
+
+    // Separated by size and spacing, not by a rule.
+    &--total {
+      margin-top: $space-3;
+      font-size: $font-size-lg;
+      color: $color-ink;
+
+      span:last-child {
+        font-weight: $font-weight-bold;
+      }
+    }
+  }
+
+  &__note {
+    font-family: $font-body;
+    font-size: $font-size-xs;
+    color: $color-ink-muted;
+    margin: $space-2 0 0;
+  }
+
+  &__cta {
+    width: 100%;
+    margin-top: $space-4;
+    padding: $space-3 $space-4;
+    font-size: $font-size-base;
+  }
+}
+
+.cart-recs {
+  margin-top: $space-6;
+
+  &__title {
+    font-family: $font-display;
+    font-size: $font-size-lg;
+    margin: 0 0 $space-4;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: $space-3;
+  }
+}
+
+// ── Orders ────────────────────────────────────────────────────────────────
+.status-pill {
+  display: inline-block;
+  font-family: $font-body;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-xs;
+  padding: $space-1 $space-3;
+  border-radius: $radius-pill;
+  white-space: nowrap;
+
+  &--PAID,
+  &--DELIVERED {
+    background: var(--b4u-surface);
+    color: #2e7d32;
+  }
+  &--PENDING {
+    background: color-mix(in srgb, #a15c00 14%, var(--b4u-surface-raised));
+    color: #a15c00;
+  }
+  &--SHIPPED {
+    background: color-mix(in srgb, #1a56db 14%, var(--b4u-surface-raised));
+    color: #1a56db;
+  }
+  &--FAILED,
+  &--CANCELLED {
+    background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
+    color: #b3261e;
+  }
+}
+
+.my-order {
+  background: $color-surface-raised;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: 0 1px 3px rgba(16, 35, 31, 0.05);
+  margin-bottom: $space-4;
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $space-2 $space-3;
+    padding: $space-3 $space-4;
+    background: $color-surface;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__id {
+    font-family: $font-display;
+    font-weight: $font-weight-bold;
+  }
+
+  &__date {
+    display: block;
+    font-family: $font-body;
+    font-size: $font-size-xs;
+    color: $color-ink-muted;
+    margin-top: 2px;
+  }
+
+  &__body {
+    display: flex;
+    align-items: center;
+    gap: $space-4;
+    padding: $space-4;
+  }
+
+  &__image {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    flex-shrink: 0;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: $font-body;
+  }
+
+  &__name {
+    font-weight: $font-weight-medium;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__more {
+    font-size: $font-size-xs;
+    color: $color-ink-muted;
+  }
+
+  &__total {
+    text-align: right;
+    font-family: $font-body;
+
+    small {
+      display: block;
+      font-size: $font-size-xs;
+      color: $color-ink-muted;
+    }
+    strong {
+      font-size: $font-size-base;
+    }
+  }
+
+  &__foot {
+    padding: 0 $space-4 $space-4;
+  }
+
+  &__link {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: var(--b4u-brand-text);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @media (max-width: 520px) {
+    &__body {
+      flex-wrap: wrap;
+    }
+    &__total {
+      width: 100%;
+      text-align: left;
+    }
+  }
+}
+
+// Order details page
+.order-detail {
+  &__items {
+    background: $color-surface-raised;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    box-shadow: 0 1px 3px rgba(16, 35, 31, 0.05);
+    overflow: hidden;
+    margin-bottom: $space-4;
+  }
+
+  &__panel {
+    padding: $space-4;
+    background: $color-surface-raised;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    margin-bottom: $space-4;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-4;
+    padding: $space-3 $space-4;
+    border-bottom: 1px solid $color-border;
+    font-family: $font-body;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__item-image {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    flex-shrink: 0;
+  }
+
+  &__item-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: $font-size-sm;
+
+    a {
+      color: $color-ink;
+      font-weight: $font-weight-medium;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--b4u-brand-text);
+      }
+    }
+    small {
+      color: $color-ink-muted;
+    }
+  }
+
+  &__item-total {
+    font-weight: $font-weight-bold;
+    font-size: $font-size-sm;
+  }
+
+  &__next {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: $color-ink-muted;
+    margin: $space-3 0 0;
+  }
+}
+
+// ── Order progress tracker ─────────────────────────────────────────────────
+.order-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  position: relative;
+
+  // Connecting line between steps
+  &::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    background: $color-border;
+    z-index: 0;
+  }
+
+  &__step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-2;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+
+    span {
+      font-family: $font-body;
+      font-size: $font-size-xs;
+      color: $color-ink-muted;
+      text-align: center;
+    }
+
+    &--done .order-track__dot {
+      background: $color-brand;
+      border-color: $color-brand;
+    }
+
+    &--active .order-track__dot {
+      background: $color-surface-raised;
+      border-color: $color-brand;
+      border-width: 3px;
+    }
+
+    &--done span,
+    &--active span {
+      color: $color-ink;
+      font-weight: $font-weight-medium;
+    }
+  }
+
+  &__dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: $color-surface;
+    border: 2px solid $color-border;
+    flex-shrink: 0;
+  }
+}
+
+// ── Order tracker on small screens ────────────────────────────────────────
+@media (max-width: 640px) {
+  .order-track {
+    flex-direction: column;
+    gap: 8px;
+
+    &::before {
+      display: none;
+    }
+
+    &__step {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    &__dot {
+      margin-right: 8px;
+    }
+  }
+}
+
+// ── Prices, variants, coupon ──────────────────────────────────────────────
+.price-was {
+  color: $color-ink-muted;
+  font-weight: $font-weight-regular;
+  text-decoration: line-through;
+  margin-right: $space-1;
+}
+
+.variant-tag {
+  font-family: $font-body;
+  font-size: $font-size-xs;
+  color: $color-ink-muted;
+}
+
+.cart-line__tax {
+  font-family: $font-body;
+  font-size: $font-size-xs;
+  color: $color-ink-muted;
+}
+
+.coupon-box {
+  margin-top: $space-4;
+
+  &__label {
+    display: block;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    margin-bottom: $space-1;
+  }
+
+  &__row {
+    display: flex;
+    gap: $space-2;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: $space-2 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: $font-body;
+      font-size: $font-size-sm;
+      text-transform: uppercase;
+      background: $color-surface;
+    }
+
+    button {
+      padding: $space-2 $space-3;
+      border: 1px solid $color-brand;
+      border-radius: $radius-sm;
+      background: transparent;
+      color: var(--b4u-brand-text);
+      font-family: $font-body;
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(15, 82, 87, 0.06);
+      }
+    }
+  }
+
+  &__error {
+    font-family: $font-body;
+    font-size: $font-size-xs;
+    color: #b3261e;
+    margin: $space-1 0 0;
+  }
+
+  &__applied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    padding: $space-2 $space-3;
+    background: var(--b4u-surface);
+    border-radius: $radius-sm;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: #2e7d32;
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: $font-size-xs;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+}
+
+.cart-summary__row--discount span:last-child {
+  color: #2e7d32;
+}

@@ -1,10 +1,6 @@
 # core/interceptors
 
-HTTP interceptors, registered in `app.config.ts`:
-- **authInterceptor** — attaches the JWT to outgoing requests.
-- **errorInterceptor** — turns raw HTTP/server errors into the plain-language
-  messages the UI shows (Section 24: never surface a raw stack trace/500 to
-  the user).
+Registered in `app.config.ts`:
 
-**Blocked on:** core/auth (for the token) and the API contract (for the
-error response shape).
+- **authInterceptor** - adds the Bearer token, sends cookies for refresh, and renews the token through `/auth/refresh` when it expires.
+- **errorInterceptor** - turns server errors into plain-language messages. A 401 logs the user out only when they were signed in and the request was not login/register, so a wrong password never navigates away from the open dialog.

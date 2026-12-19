@@ -1,5 +1,7 @@
 package com.best4u.backend.payment.service.impl;
 
+import java.math.BigDecimal;
+
 import com.best4u.backend.payment.service.RazorpayService;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
@@ -18,11 +20,11 @@ public class RazorpayServiceImpl implements RazorpayService {
     private String keySecret;
 
     @Override
-    public Order createOrder(double amountInRupees, String receiptId) throws Exception {
+    public Order createOrder(BigDecimal amountInRupees, String receiptId) throws Exception {
         RazorpayClient client = new RazorpayClient(keyId, keySecret);
 
         JSONObject orderRequest = new JSONObject();
-        orderRequest.put("amount", Math.round(amountInRupees * 100));
+        orderRequest.put("amount", amountInRupees.setScale(2, java.math.RoundingMode.HALF_UP).movePointRight(2).longValueExact());
         orderRequest.put("currency", "INR");
         orderRequest.put("receipt", receiptId);
 
@@ -40,6 +42,11 @@ public class RazorpayServiceImpl implements RazorpayService {
         options.put("razorpay_signature", razorpaySignature);
 
         return Utils.verifyPaymentSignature(options, keySecret);
+    }
+
+    @Override
+    public void refund(String razorpayPaymentId) throws Exception {
+        new RazorpayClient(keyId, keySecret).payments.refund(razorpayPaymentId);
     }
 
     @Override

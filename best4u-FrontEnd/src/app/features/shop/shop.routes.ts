@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from '../../core/guards/auth.guard';
-import { sellerGuard } from '../../core/guards/seller.guard';
+import { shopperGuard } from '../../core/guards/shopper.guard';
 
 export const SHOP_ROUTES: Routes = [
   {
@@ -9,11 +8,14 @@ export const SHOP_ROUTES: Routes = [
     children: [
       { path: '', loadComponent: () => import('./product-list/product-list').then((m) => m.ProductList) },
       { path: 'products/:id', loadComponent: () => import('./product-detail/product-detail').then((m) => m.ProductDetail) },
-      { path: 'cart', canActivate: [authGuard], loadComponent: () => import('./cart/cart').then((m) => m.Cart) },
-      { path: 'checkout', canActivate: [authGuard], loadComponent: () => import('./checkout/checkout').then((m) => m.Checkout) },
-      { path: 'orders', canActivate: [authGuard], loadComponent: () => import('./orders/orders').then((m) => m.Orders) },
-      { path: 'sell', canActivate: [sellerGuard], loadComponent: () => import('./sell-product/sell-product').then((m) => m.SellProduct) },
-      { path: 'my-listings', canActivate: [sellerGuard], loadComponent: () => import('./my-listings/my-listings').then((m) => m.MyListings) },
+      { path: 'cart', canActivate: [shopperGuard], loadComponent: () => import('./cart/cart').then((m) => m.Cart) },
+      { path: 'checkout', canActivate: [shopperGuard], loadComponent: () => import('./checkout/checkout').then((m) => m.Checkout) },
+      { path: 'orders', canActivate: [shopperGuard], loadComponent: () => import('./orders/orders').then((m) => m.Orders) },
+      { path: 'orders/:id', canActivate: [shopperGuard], loadComponent: () => import('./order-detail/order-detail').then((m) => m.OrderDetail) },
+      { path: 'coupons', redirectTo: '/seller/coupons' },
+      { path: 'delivery-settings', redirectTo: '/seller/delivery' },
+      { path: 'sell', redirectTo: '/seller/new' },
+      { path: 'my-listings', redirectTo: '/seller/listings' },
     ],
   },
 ];

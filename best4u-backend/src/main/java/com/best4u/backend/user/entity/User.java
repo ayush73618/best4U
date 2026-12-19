@@ -36,6 +36,9 @@ public class User extends BaseEntity {
 
     private String mobileNumber;
 
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
     @ElementCollection(fetch = FetchType.EAGER)
     private List<String> roles = new ArrayList<>(List.of("USER"));
     

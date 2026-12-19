@@ -8,9 +8,15 @@ import com.best4u.backend.cart.entity.CartItem;
 import com.best4u.backend.cart.repository.CartRepository;
 import com.best4u.backend.cart.service.CartService;
 import com.best4u.backend.common.ApiException;
+import com.best4u.backend.delivery.dto.CartSummaryResponse;
+import com.best4u.backend.pricing.OrderPricingService;
+import com.best4u.backend.pricing.OrderPricingService.PricedLine;
 import com.best4u.backend.product.entity.Product;
+import com.best4u.backend.product.entity.ProductVariant;
 import com.best4u.backend.product.repository.ProductRepository;
+import com.best4u.backend.product.repository.ProductVariantRepository;
 import com.best4u.backend.security.AuthUtil;
+import com.best4u.backend.user.repository.SellerProfileRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,40 +28,75 @@ public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
     private final ProductRepository productRepository;
+    private final ProductVariantRepository variantRepository;
+    private final SellerProfileRepository sellerProfileRepository;
+    private final OrderPricingService pricingService;
 
-    public CartServiceImpl(CartRepository cartRepository, ProductRepository productRepository) {
+    public CartServiceImpl(CartRepository cartRepository, ProductRepository productRepository,
+                           ProductVariantRepository variantRepository,
+                           SellerProfileRepository sellerProfileRepository,
+                           OrderPricingService pricingService) {
         this.cartRepository = cartRepository;
         this.productRepository = productRepository;
+        this.variantRepository = variantRepository;
+        this.sellerProfileRepository = sellerProfileRepository;
+        this.pricingService = pricingService;
     }
 
     @Override
     public List<CartItemResponse> viewCart() {
         Long userId = AuthUtil.currentUserId();
         return cartRepository.findByUserId(userId).stream()
-                .map(item -> CartMapper.toResponse(item, productFor(item.getProductId())))
+                .map(item -> toResponse(pricingService.line(item)))
                 .toList();
+    }
+
+    @Override
+    public CartSummaryResponse summary(String couponCode) {
+        Long userId = AuthUtil.currentUserId();
+        return pricingService.priceCart(cartRepository.findByUserId(userId), couponCode, false).summary();
     }
 
     @Override
     @Transactional
     public CartItemResponse addOrUpdateItem(CartItemRequest request) {
         Long userId = AuthUtil.currentUserId();
-        Product product = productFor(request.getProductId());
+        Product product = productRepository.findById(request.getProductId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found."));
 
-        // Adding a product already in the cart updates its quantity
-        // rather than creating a second row - enforced structurally by
-        // the unique (userId, productId) constraint on CartItem, not
-        // just by this lookup.
-        CartItem item = cartRepository.findByUserIdAndProductId(userId, request.getProductId())
+        // A product with options must be bought with one of them.
+        ProductVariant variant = null;
+        if (variantRepository.existsByProductId(product.getId())) {
+            if (request.getVariantId() == null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose an option first.");
+            }
+            variant = variantRepository.findById(request.getVariantId())
+                    .filter(v -> v.getProductId().equals(product.getId()))
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "That option isn't available."));
+        }
+
+        int available = variant != null ? variant.getStockQuantity() : product.getStockQuantity();
+        if (request.getQuantity() > available) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    available <= 0 ? "That item is out of stock." : "Only " + available + " available.");
+        }
+
+        // Adding something already in the cart updates its quantity rather
+        // than creating a second row.
+        Long variantId = variant == null ? null : variant.getId();
+        CartItem item = (variantId == null
+                ? cartRepository.findByUserIdAndProductIdAndVariantIdIsNull(userId, product.getId())
+                : cartRepository.findByUserIdAndProductIdAndVariantId(userId, product.getId(), variantId))
                 .orElseGet(() -> {
                     CartItem newItem = new CartItem();
                     newItem.setUserId(userId);
-                    newItem.setProductId(request.getProductId());
+                    newItem.setProductId(product.getId());
+                    newItem.setVariantId(variantId);
                     return newItem;
                 });
 
         item.setQuantity(request.getQuantity());
-        return CartMapper.toResponse(cartRepository.save(item), product);
+        return toResponse(pricingService.line(cartRepository.save(item)));
     }
 
     @Override
@@ -73,8 +114,10 @@ public class CartServiceImpl implements CartService {
         cartRepository.deleteByUserId(AuthUtil.currentUserId());
     }
 
-    private Product productFor(Long productId) {
-        return productRepository.findById(productId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found."));
+    private CartItemResponse toResponse(PricedLine line) {
+        Long sellerId = line.product().getSellerId();
+        String sellerName = sellerId == null ? null
+                : sellerProfileRepository.findByUserId(sellerId).map(p -> p.getShopName()).orElse(null);
+        return CartMapper.toResponse(line, sellerName);
     }
 }

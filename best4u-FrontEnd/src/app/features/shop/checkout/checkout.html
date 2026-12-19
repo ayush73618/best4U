@@ -1,19 +1,47 @@
-<div class="shop-empty">
-  @switch (status()) { @case ('starting') {
-  <p>Preparing your order...</p>
-  } @case ('paying') {
-  <p>Complete your payment in the window that opened.</p>
-  } @case ('verifying') {
-  <p>Confirming your payment...</p>
-  } @case ('error') {
-  <p>{{ errorMessage() }}</p>
-  <button
-    class="shop-button"
-    type="button"
-    style="margin-top: 16px"
-    (click)="retry()"
-  >
-    Try again
-  </button>
-  } }
+<header class="co-head">
+  <h1>Checkout</h1>
+  <ol class="co-steps" aria-label="Checkout steps">
+    <li class="co-steps__done">Cart</li>
+    <li class="co-steps__now" aria-current="step">Payment</li>
+    <li>Confirmation</li>
+  </ol>
+</header>
+
+<div class="co-layout">
+  <section class="co-main surface-card" aria-live="polite">
+    @switch (status()) { @case ('ready') {
+    <h2>Ready to pay?</h2>
+    <p>We'll reserve your items and open the secure Razorpay payment window.</p>
+    <button class="btn btn--cta btn--lg" type="button" (click)="startCheckout()">Pay securely</button>
+    <p class="co-note">Payments are processed by Razorpay. Best4U never sees your card details.</p>
+    } @case ('soldOut') {
+    <p>
+      We received your payment, but the items sold out before it completed. You
+      will be refunded in full. You can follow this in My Orders.
+    </p>
+    } @case ('starting') {
+    <p>Preparing your order...</p>
+    } @case ('paying') {
+    <p>Complete your payment in the window that opened.</p>
+    } @case ('verifying') {
+    <p>Confirming your payment...</p>
+    } @case ('error') {
+    <p>{{ errorMessage() }}</p>
+    <button class="btn btn--brand" type="button" (click)="retry()">Try again</button>
+    } }
+  </section>
+
+  <aside class="co-summary surface-card" aria-label="Order summary">
+    <h2>Order summary</h2>
+    <ul class="co-lines">
+      @for (item of cartService.items(); track item.id) {
+      <li>
+        <span class="co-lines__name">{{ item.productName }}<small> × {{ item.quantity }}</small></span>
+        <span>{{ item.lineTotal | inr }}</span>
+      </li>
+      }
+    </ul>
+    <div class="co-total"><span>Total</span><strong>{{ cartService.total() | inr }}</strong></div>
+    <a routerLink="/shop/cart" class="co-edit">Edit cart</a>
+  </aside>
 </div>

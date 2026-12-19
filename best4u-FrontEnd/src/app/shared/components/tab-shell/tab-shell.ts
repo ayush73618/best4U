@@ -20,5 +20,7 @@ export class TabShell {
   @Input({ required: true }) cssPrefix = '';
   @Input() ariaLabel = 'Tools';
   @Input() umbrella?: string;
+  // Admin and seller portals have their own home (the logo), so they hide the storefront link.
+  @Input() showBack = true;
   @Input() currentBrandId?: string;
 }

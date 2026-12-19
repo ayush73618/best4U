@@ -6,6 +6,7 @@ $mono-stack: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
 .dev-page {
   max-width: 640px;
+  @media (min-width: 1000px) { max-width: 980px; }
   margin: 0 auto;
   padding: $space-6 $space-4;
 
@@ -17,7 +18,7 @@ $mono-stack: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     color: $color-ink-muted;
     text-decoration: none;
     &:hover {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
     }
   }
 
@@ -55,7 +56,7 @@ $mono-stack: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       color: $color-ink;
     }
     &--active {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
       border-bottom-color: $color-brand;
     }
   }
@@ -259,7 +260,7 @@ $mono-stack: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     font-family: $font-body;
     font-size: $font-size-sm;
     color: #7a2b2b;
-    background: #f7e9e9;
+    background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
     padding: $space-2 $space-3;
     border-radius: $radius-sm;
     margin: 0 0 $space-4;
@@ -301,5 +302,18 @@ $mono-stack: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     border-radius: $radius-sm;
     cursor: pointer;
     flex-shrink: 0;
+  }
+}
+
+// Wide screens: input on the left, output on the right.
+@media (min-width: 1000px) {
+  .dev {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: $space-6;
+    align-items: start;
+    padding: $space-6;
+    > .dev__header, > .dev__option-row, > .dev__validation, > .dev__note,
+    > .dev__divider, > .dev__highlight-box, > .dev__button { grid-column: 1 / -1; }
   }
 }

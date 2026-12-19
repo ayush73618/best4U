@@ -15,17 +15,79 @@
       &times;
     </button>
 
-    @if (modalService.mode() === 'login') {
+    <aside class="auth-modal__promo" aria-hidden="true">
+      <span class="auth-modal__logo">B</span>
+      <h3>Shop smarter on Best4U</h3>
+      <ul>
+        <li>Hand-picked deals from trusted sellers</li>
+        <li>Secure payments with UPI, cards and netbanking</li>
+        <li>Track every order in one place</li>
+        <li>Free tools: EMI, SIP, PDF, JSON and more</li>
+      </ul>
+    </aside>
+    <div class="auth-modal__body">
+    @if (challenge(); as ch) {
+    <header class="auth-modal__header">
+      <h2>Enter your code</h2>
+      <p>We emailed a 6-digit code to {{ ch.email }}</p>
+    </header>
+
+    <div class="auth-modal__field">
+      <label for="modalCode">Verification code</label>
+      <input
+        id="modalCode"
+        class="auth-modal__code"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        placeholder="123456"
+        [value]="code()"
+        (input)="onCodeInput($any($event.target).value)"
+        (keydown.enter)="submitCode()"
+        autofocus
+      />
+    </div>
+
+    @if (errorMessage()) {
+    <p class="auth-modal__validation" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button
+      class="auth-modal__button"
+      type="button"
+      [disabled]="loading()"
+      (click)="submitCode()"
+    >
+      {{ loading() ? 'Checking...' : 'Verify and continue' }}
+    </button>
+
+    <p class="auth-modal__switch">
+      <button
+        class="auth-modal__link-button"
+        type="button"
+        [disabled]="resendIn() > 0"
+        (click)="resendCode()"
+      >
+        {{ resendIn() > 0 ? 'Resend code in ' + resendIn() + 's' : 'Resend code' }}
+      </button>
+      ·
+      <button class="auth-modal__link-button" type="button" (click)="backFromCode()">Back</button>
+    </p>
+    } @else if (modalService.mode() === 'login') {
     <header class="auth-modal__header">
       <h2>Log in</h2>
       <p>Welcome back to Best4U</p>
     </header>
 
+    <form class="auth-modal__form" novalidate method="post" action="#" (submit)="$event.preventDefault(); submitLogin()">
     <div class="auth-modal__field">
       <label for="modalLoginEmail">Email</label>
       <input
         id="modalLoginEmail"
+        name="email"
         type="email"
+        autocomplete="username"
         [value]="loginEmail()"
         (input)="onLoginEmailInput($any($event.target).value)"
       />
@@ -35,10 +97,11 @@
       <label for="modalLoginPassword">Password</label>
       <input
         id="modalLoginPassword"
+        name="password"
         type="password"
+        autocomplete="current-password"
         [value]="loginPassword()"
         (input)="onLoginPasswordInput($any($event.target).value)"
-        (keydown.enter)="submitLogin()"
       />
     </div>
 
@@ -46,14 +109,18 @@
     <p class="auth-modal__validation">{{ errorMessage() }}</p>
     }
 
+    <p class="auth-modal__switch">
+      <button type="button" class="auth-modal__link" (click)="goForgotPassword()">Forgot password?</button>
+    </p>
+
     <button
       class="auth-modal__button"
-      type="button"
+      type="submit"
       [disabled]="loading()"
-      (click)="submitLogin()"
     >
       {{ loading() ? 'Logging in...' : 'Log in' }}
     </button>
+    </form>
 
     <p class="auth-modal__switch">
       New here?
@@ -71,11 +138,14 @@
       <p>Join Best4U</p>
     </header>
 
+    <form class="auth-modal__form" novalidate method="post" action="#" (submit)="$event.preventDefault(); submitRegister()">
     <div class="auth-modal__field">
       <label for="modalFirstName">First name</label>
       <input
         id="modalFirstName"
+        name="given-name"
         type="text"
+        autocomplete="given-name"
         [value]="firstName()"
         (input)="onFirstNameInput($any($event.target).value)"
       />
@@ -85,7 +155,9 @@
       <label for="modalLastName">Last name</label>
       <input
         id="modalLastName"
+        name="family-name"
         type="text"
+        autocomplete="family-name"
         [value]="lastName()"
         (input)="onLastNameInput($any($event.target).value)"
       />
@@ -95,7 +167,9 @@
       <label for="modalRegisterEmail">Email</label>
       <input
         id="modalRegisterEmail"
+        name="email"
         type="email"
+        autocomplete="username"
         [value]="registerEmail()"
         (input)="onRegisterEmailInput($any($event.target).value)"
       />
@@ -105,7 +179,9 @@
       <label for="modalMobile">Mobile number (optional)</label>
       <input
         id="modalMobile"
+        name="tel"
         type="tel"
+        autocomplete="tel"
         [value]="mobileNumber()"
         (input)="onMobileInput($any($event.target).value)"
       />
@@ -115,10 +191,11 @@
       <label for="modalRegisterPassword">Password</label>
       <input
         id="modalRegisterPassword"
+        name="new-password"
         type="password"
+        autocomplete="new-password"
         [value]="registerPassword()"
         (input)="onRegisterPasswordInput($any($event.target).value)"
-        (keydown.enter)="submitRegister()"
       />
     </div>
 
@@ -128,12 +205,12 @@
 
     <button
       class="auth-modal__button"
-      type="button"
+      type="submit"
       [disabled]="loading()"
-      (click)="submitRegister()"
     >
       {{ loading() ? 'Creating account...' : 'Create account' }}
     </button>
+    </form>
 
     <p class="auth-modal__switch">
       Already have an account?
@@ -146,6 +223,7 @@
       </button>
     </p>
     }
+    </div>
   </div>
 </div>
 }

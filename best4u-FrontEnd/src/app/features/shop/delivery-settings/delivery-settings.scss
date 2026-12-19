@@ -1,0 +1,77 @@
+@use "assets/styles/shop" as *;
+@use "assets/styles/colors" as *;
+@use "assets/styles/typography" as *;
+@use "assets/styles/spacing" as *;
+
+.delivery-settings {
+  &__title {
+    font-family: $font-display;
+    font-size: $font-size-xl;
+    margin: 0 0 $space-1;
+  }
+
+  &__intro {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: $color-ink-muted;
+    margin: 0 0 $space-4;
+  }
+
+  &__form {
+    background: $color-surface-raised;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    padding: $space-5;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  &__field {
+    margin-bottom: $space-4;
+    flex: 1;
+
+    label {
+      display: block;
+      font-family: $font-body;
+      font-weight: $font-weight-medium;
+      font-size: $font-size-sm;
+      margin-bottom: $space-1;
+    }
+    input {
+      width: 100%;
+      padding: $space-2 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: $font-body;
+      font-size: $font-size-base;
+      background: $color-surface;
+    }
+    small {
+      display: block;
+      margin-top: $space-1;
+      font-family: $font-body;
+      font-size: $font-size-xs;
+      color: $color-ink-muted;
+    }
+  }
+
+  &__row {
+    display: flex;
+    gap: $space-3;
+  }
+
+  &__hint {
+    display: block;
+    margin: (-$space-2) 0 $space-4;
+    font-family: $font-body;
+    font-size: $font-size-xs;
+    color: $color-ink-muted;
+  }
+
+  &__error {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: #b3261e;
+    margin: 0 0 $space-3;
+  }
+}

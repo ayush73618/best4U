@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "notification")
+@Table(name = "notification", indexes = @jakarta.persistence.Index(columnList = "userId"))
 @Getter
 @Setter
 @NoArgsConstructor

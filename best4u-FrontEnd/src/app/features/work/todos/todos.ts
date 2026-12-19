@@ -1,6 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ApiService } from '../../../core/services/api.service';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface Todo {
@@ -16,13 +15,13 @@ interface Todo {
   styleUrl: './todos.scss',
 })
 export class Todos implements OnInit {
-  private readonly baseUrl = `${environment.apiBaseUrl}/work/todos`;
+  private readonly baseUrl = `/work/todos`;
 
   protected readonly todos = signal<Todo[]>([]);
   protected readonly newTodoText = signal('');
   protected readonly loading = signal(true);
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: ApiService) {}
 
   ngOnInit(): void {
     this.http.get<ApiResponse<Todo[]>>(this.baseUrl).subscribe((res) => {

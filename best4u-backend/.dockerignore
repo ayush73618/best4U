@@ -1,0 +1,6 @@
+target
+uploads
+*.zip
+.env
+.env.*
+**/application-local.properties

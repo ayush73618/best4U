@@ -1,118 +1,136 @@
 <main class="home">
-  <!-- Hero -->
-  <section class="home__hero">
-    <div class="home__hero-content">
-      <h1 class="home__hero-title">What do you need today?</h1>
-      <p class="home__hero-sub">
-        Shopping, tools, and planning — all in one place.
-      </p>
-      <div class="home__hero-search">
-        <span class="home__hero-search-icon">🔍</span>
-        <input
-          type="search"
-          placeholder="Search products..."
-          [value]="heroQuery()"
-          (input)="heroQuery.set($any($event.target).value)"
-          (keydown)="onHeroKey($event)"
-        />
-        <button type="button" (click)="heroSearch()">Search</button>
-      </div>
+  <!-- Hero carousel -->
+  <section
+    class="hero b4u-container"
+    aria-roledescription="carousel"
+    aria-label="Featured offers"
+    (mouseenter)="paused.set(true)"
+    (mouseleave)="paused.set(false)"
+    (focusin)="paused.set(true)"
+    (focusout)="paused.set(false)"
+  >
+    <div class="hero__frame">
+    <div class="hero__track" [style.transform]="'translateX(-' + slideIndex() * 100 + '%)'">
+      @for (s of slides(); track s.title; let i = $index) {
+      <article class="hero__slide hero__slide--{{ s.tone }}" [attr.aria-hidden]="i !== slideIndex()" [attr.inert]="i !== slideIndex() ? '' : null">
+        <div class="hero__copy">
+          <span class="hero__eyebrow">{{ s.eyebrow }}</span>
+          <h1 class="hero__title">{{ s.title }}</h1>
+          <p class="hero__text">{{ s.text }}</p>
+          <a class="btn btn--cta btn--lg" [routerLink]="s.link" [queryParams]="s.query">{{ s.cta }}</a>
+        </div>
+        @if (s.image) {
+        <div class="hero__art"><img [src]="s.image" alt="" decoding="async" /></div>
+        }
+      </article>
+      }
     </div>
-    <div class="home__hero-badges">
-      <span class="home__hero-badge">🛍 Shop</span>
-      <span class="home__hero-badge">🧮 Tools</span>
-      <span class="home__hero-badge">✈️ Travel</span>
-      <span class="home__hero-badge">💰 Finance</span>
+    <button class="hero__arrow hero__arrow--prev" type="button" (click)="prev()" aria-label="Previous slide"><app-icon name="chevron-left" [size]="22" /></button>
+    <button class="hero__arrow hero__arrow--next" type="button" (click)="next()" aria-label="Next slide"><app-icon name="chevron-right" [size]="22" /></button>
+    <div class="hero__dots" role="tablist" aria-label="Choose slide">
+      @for (s of slides(); track s.title; let i = $index) {
+      <button type="button" role="tab" class="hero__dot" [class.hero__dot--on]="i === slideIndex()" [attr.aria-selected]="i === slideIndex()" [attr.aria-label]="'Slide ' + (i + 1)" (click)="go(i)"></button>
+      }
+    </div>
     </div>
   </section>
 
-  <!-- For You — logged-in users only -->
-  @if (authService.isAuthenticated() && quickCards().length > 0) {
-  <section class="home__section">
-    <h2 class="home__section-title">For you</h2>
-    <div class="home__quick-grid">
-      @for (card of quickCards(); track card.route) {
-      <a class="home__quick-card" [routerLink]="card.route">
-        <span class="home__quick-card-label">{{ card.label }}</span>
-        <span class="home__quick-card-value">{{ card.value }}</span>
-        <span class="home__quick-card-sub">{{ card.sub }}</span>
+  <!-- Trust strip -->
+  <section class="b4u-container trust" aria-label="Why shop with us">
+    @for (t of trust; track t.title) {
+    <div class="trust__item">
+      <span class="trust__icon"><app-icon [name]="t.icon" [size]="22" /></span>
+      <div>
+        <strong>{{ t.title }}</strong>
+        <span>{{ t.text }}</span>
+      </div>
+    </div>
+    }
+  </section>
+
+  <!-- Categories -->
+  @if (categoryTiles().length > 0) {
+  <section class="b4u-container block">
+    <div class="section-head"><h2>Shop by category</h2><a routerLink="/shop">View all</a></div>
+    <div class="cat-grid">
+      @for (tile of categoryTiles(); track tile.id; let i = $index) {
+      <a class="cat-tile" [appReveal]="i" [routerLink]="['/shop']" [queryParams]="{ categoryId: tile.id }">
+        <span class="cat-tile__img"><img appFade [src]="tile.image" alt="" loading="lazy" decoding="async" /></span>
+        <span class="cat-tile__name">{{ tile.name }}</span>
       </a>
       }
+    </div>
+  </section>
+  }
+
+  @if (failed()) {
+  <section class="b4u-container block" role="alert">
+    <p class="home__error">We couldn't load products right now. <button class="btn btn--ghost btn--sm" type="button" (click)="load()">Try again</button></p>
+  </section>
+  }
+
+  <!-- Deals -->
+  @if (deals().length > 0) {
+  <section class="b4u-container block">
+    <div class="section-head"><h2><span class="home__flame">Deals of the day</span></h2><a routerLink="/shop" [queryParams]="{ onSale: true }">See all deals</a></div>
+    <div class="rail">
+      @for (p of deals(); track p.id; let i = $index) {
+      <app-product-card class="rail__item" [product]="p" [index]="i" (add)="add($event)" />
+      }
+    </div>
+  </section>
+  }
+
+  <!-- Sell banner -->
+  @if (!roles.isPortalUser()) {
+  <section class="b4u-container block">
+    <div class="promo">
+      <div>
+        <h2>Got something to sell?</h2>
+        <p>Open your shop on Best4U in minutes. Manage listings, orders and delivery in one place.</p>
+      </div>
+      <a class="btn btn--cta btn--lg" routerLink="/sell">Become a seller</a>
     </div>
   </section>
   }
 
   <!-- New arrivals -->
-  @if (featuredProducts().length > 0) {
-  <section class="home__section">
-    <div class="home__section-header">
-      <h2 class="home__section-title">New arrivals</h2>
-      <a class="home__section-link" routerLink="/shop">Browse all →</a>
-    </div>
-    <div class="home__product-rail">
-      @for (product of featuredProducts(); track product.id) {
-      <a
-        class="home__product-card"
-        [routerLink]="['/shop/products', product.id]"
-      >
-        <div class="home__product-card-image">
-          <img [src]="imageFor(product)" [alt]="product.name" />
-        </div>
-        <div class="home__product-card-info">
-          <span class="home__product-card-name">{{ product.name }}</span>
-          @if (product.reviewCount > 0) {
-          <span class="home__product-card-rating">
-            {{ stars(product.averageRating) }}
-            <small>({{ product.reviewCount }})</small>
-          </span>
-          }
-          <span class="home__product-card-price"
-            >₹{{ product.price | number: '1.0-0' }}</span
-          >
-        </div>
-      </a>
+  @if (newest().length > 0) {
+  <section class="b4u-container block">
+    <div class="section-head"><h2>New arrivals</h2><a routerLink="/shop">Browse all</a></div>
+    <div class="rail">
+      @for (p of newest(); track p.id; let i = $index) {
+      <app-product-card class="rail__item" [product]="p" [index]="i" (add)="add($event)" />
       }
     </div>
   </section>
   }
 
-  <!-- Umbrella sections -->
-  @for (umbrella of registry.umbrellas; track umbrella.id) {
-  <section
-    class="home__section home__umbrella"
-    [attr.data-umbrella]="umbrella.id"
-  >
-    <div class="home__section-header">
-      <div>
-        <h2 class="home__section-title">{{ umbrella.name }}</h2>
-        <p class="home__umbrella-tagline">{{ umbrella.tagline }}</p>
-      </div>
-    </div>
-    <div class="home__brand-grid">
-      @for (brand of registry.brandsByUmbrella(umbrella.id); track brand.id) {
-      @if (brand.status === 'active') {
-      <a
-        class="home__brand-card home__brand-card--active"
-        [routerLink]="brand.route"
-      >
-        <span class="home__brand-icon"
-          >{{ BRAND_ICONS[brand.id] ?? '⚡' }}</span
-        >
-        <span class="home__brand-name">{{ brand.shortLabel }}</span>
-        <span class="home__brand-tagline">{{ brand.tagline }}</span>
-        <span class="home__brand-cta">Open →</span>
-      </a>
-      } @else {
-      <div class="home__brand-card home__brand-card--planned">
-        <span class="home__brand-icon"
-          >{{ BRAND_ICONS[brand.id] ?? '⚡' }}</span
-        >
-        <span class="home__brand-name">{{ brand.shortLabel }}</span>
-        <span class="home__brand-tagline">{{ brand.tagline }}</span>
-        <span class="home__brand-badge">Soon</span>
-      </div>
-      } }
+  <!-- Budget -->
+  @if (budget().length > 0) {
+  <section class="b4u-container block">
+    <div class="section-head"><h2>Great finds under ₹500</h2><a routerLink="/shop" [queryParams]="{ maxPrice: 500 }">See all</a></div>
+    <div class="rail">
+      @for (p of budget(); track p.id; let i = $index) {
+      <app-product-card class="rail__item" [product]="p" [index]="i" (add)="add($event)" />
+      }
     </div>
   </section>
   }
+
+  <!-- More from Best4U -->
+  <section class="b4u-container block">
+    <div class="section-head"><h2>More from Best4U</h2></div>
+    <div class="more-grid">
+      @for (brand of utilityBrands(); track brand.id) {
+      <a class="more-tile" [routerLink]="brand.route">
+        <span class="more-tile__icon"><app-icon [name]="iconFor(brand.id)" [size]="22" /></span>
+        <span>
+          <strong>{{ brand.shortLabel }}</strong>
+          <small>{{ brand.tagline }}</small>
+        </span>
+      </a>
+      }
+    </div>
+  </section>
 </main>

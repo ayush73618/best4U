@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
-  // To be set once a real hosting target exists — never hardcode this
-  // elsewhere in the app (Section 33: never hardcode environment values).
+  // Same-origin reverse proxy (e.g. nginx) forwards /api to the backend.
   apiBaseUrl: '/api',
-  serverOrigin: 'http://localhost:8080', // origin only, no /api — used to resolve locally-stored image paths
+  // Origin only, no /api. Empty = same origin as the site.
+  serverOrigin: '',
 };

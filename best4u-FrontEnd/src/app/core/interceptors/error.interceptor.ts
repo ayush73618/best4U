@@ -1,31 +1,40 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { ApiError } from '../models/api-error';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 
+const GENERIC = 'Something went wrong. Please try again in a moment.';
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
   const authService = inject(AuthService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
-        // Only treat a 401 as "session expired" if the user was
-        // actually logged in when the request fired. A wrong password
-        // on /auth/login also returns 401, but the user was never
-        // authenticated in the first place — navigating them away
-        // from the login modal in that case is the bug.
-        const isLoginAttempt = req.url.includes('/auth/login')
-            || req.url.includes('/auth/register');
+        // A wrong password on /auth/login also returns 401, but that is
+        // not an expired session: let it propagate so the modal's own
+        // error handler can display the message.
+        const isAuthCall = req.url.includes('/auth/login') || req.url.includes('/auth/register')
+            || req.url.includes('/auth/2fa') || req.url.includes('/auth/refresh') || req.url.includes('/auth/forgot')
+            || req.url.includes('/auth/reset');
 
-        if (!isLoginAttempt && authService.isAuthenticated()) {
-          authService.logout();
-          router.navigateByUrl('/');
+        if (!isAuthCall && authService.isAuthenticated()) {
+          // The access token was rejected: try the refresh cookie once, then replay the request.
+          return authService.refresh().pipe(
+            switchMap((ok) => {
+              if (!ok) {
+                authService.expireSession();
+                return throwError(() => new ApiError('Please log in to continue.', 401));
+              }
+              const token = authService.getToken();
+              return next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req);
+            }),
+          );
         }
-        // For login/register failures, or unauthenticated requests,
-        // just let the error propagate — the modal's own error handler
-        // will display the message to the user.
+        if (!isAuthCall) {
+          return throwError(() => new ApiError('Please log in to continue.', 401));
+        }
       }
 
       // File-download requests use responseType: 'blob', so an error
@@ -33,20 +42,19 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.error instanceof Blob) {
         return from(error.error.text()).pipe(
           switchMap((text) => {
-            let message = 'Something went wrong. Please try again in a moment.';
+            let message = GENERIC;
             try {
               message = JSON.parse(text).message ?? message;
             } catch {
               // body wasn't JSON — keep the generic message
             }
-            return throwError(() => new Error(message));
+            return throwError(() => new ApiError(message, error.status));
           })
         );
       }
 
-      const message =
-        error.error?.message ?? 'Something went wrong. Please try again in a moment.';
-      return throwError(() => new Error(message));
+      const message = error.error?.message ?? GENERIC;
+      return throwError(() => new ApiError(message, error.status));
     })
   );
 };

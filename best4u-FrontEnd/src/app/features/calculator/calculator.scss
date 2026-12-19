@@ -18,7 +18,7 @@
     text-decoration: none;
 
     &:hover {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
     }
   }
 }
@@ -121,7 +121,7 @@
       color: #ffffff;
 
       &:hover {
-        background: color.adjust($color-accent, $lightness: -8%);
+        background: color-mix(in srgb, $color-accent, black 12%);
       }
     }
   }

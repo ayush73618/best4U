@@ -1,7 +1,8 @@
 <div class="account-menu">
   <button class="account-menu__trigger" type="button" (click)="toggle()">
-    Hi, {{ authService.currentUser()?.firstName }}
-    <span class="account-menu__caret">▾</span>
+    <span class="account-menu__avatar" aria-hidden="true">{{ initial() }}</span>
+    <span class="account-menu__name">{{ authService.currentUser()?.firstName }}</span>
+    <app-icon name="chevron" [size]="14" />
   </button>
 
   @if (isOpen()) {
@@ -9,10 +10,21 @@
     <a class="account-menu__item" routerLink="/profile" (click)="close()"
       >Profile</a
     >
+
+    @if (roles.isAdmin()) {
+    <a class="account-menu__item" routerLink="/admin" (click)="close()"
+      >Admin portal</a
+    >
+    } @else if (roles.isSeller()) {
+    <a class="account-menu__item" routerLink="/seller/listings" (click)="close()">My listings</a>
+    <a class="account-menu__item" routerLink="/seller/new" (click)="close()">List a product</a>
+    <a class="account-menu__item" routerLink="/seller/orders" (click)="close()">Orders received</a>
+    <a class="account-menu__item" routerLink="/seller/coupons" (click)="close()">Coupons</a>
+    <a class="account-menu__item" routerLink="/seller/delivery" (click)="close()">Delivery &amp; tax</a>
+    } @else {
     <a class="account-menu__item" routerLink="/shop/orders" (click)="close()"
       >Orders</a
     >
-
     @switch (authService.currentUser()?.sellerStatus) { @case ('NONE') {
     <a class="account-menu__item" routerLink="/sell" (click)="close()">
       Become a seller
@@ -21,29 +33,13 @@
     <span class="account-menu__item account-menu__item--disabled"
       >Seller application pending</span
     >
-    } @case ('APPROVED') {
-    <a class="account-menu__item" routerLink="/shop/sell" (click)="close()"
-      >Sell a product</a
-    >
-    <a
-      class="account-menu__item"
-      routerLink="/shop/my-listings"
-      (click)="close()"
-      >My listings</a
-    >
     } @case ('REJECTED') {
     <span class="account-menu__item account-menu__item--disabled"
       >Seller application rejected</span
     >
-    } } @if (isAdmin) {
-    <a class="account-menu__item" routerLink="/admin" (click)="close()"
-      >Admin portal</a
-    >
+    } }
     }
 
-    <span class="account-menu__item account-menu__item--disabled"
-      >About Us <em>(coming soon)</em></span
-    >
     <button
       class="account-menu__item account-menu__item--danger"
       type="button"

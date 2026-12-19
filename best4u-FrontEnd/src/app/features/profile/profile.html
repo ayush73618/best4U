@@ -16,6 +16,14 @@
         <span class="profile-card__label">Email</span>
         <span>{{ p.email }}</span>
       </div>
+      @if (p.emailVerified === false) {
+      <div class="profile-card__field">
+        <span>Your email isn't confirmed yet.</span>
+        <button class="profile-btn" type="button" (click)="resendVerification()">
+          Send confirmation link
+        </button>
+      </div>
+      }
       <div class="profile-card__field">
         <span class="profile-card__label">Mobile</span>
         <span>{{ p.mobileNumber || '—' }}</span>
@@ -70,6 +78,7 @@
       }
     </section>
 
+    @if (!roles.isAdmin()) {
     <section class="profile-card__section">
       <h2>Seller status</h2>
       <div class="profile-card__field">
@@ -82,8 +91,8 @@
       </div>
       @if (p.sellerStatus === 'APPROVED') {
       <div class="profile-card__links">
-        <a class="profile-btn" routerLink="/shop/sell">List a product</a>
-        <a class="profile-btn profile-btn--ghost" routerLink="/shop/my-listings"
+        <a class="profile-btn" routerLink="/seller/new">List a product</a>
+        <a class="profile-btn profile-btn--ghost" routerLink="/seller/listings"
           >My listings</a
         >
       </div>
@@ -93,15 +102,7 @@
       >
       }
     </section>
-
-    <section class="profile-card__section">
-      <h2>Roles</h2>
-      <div class="profile-card__tags">
-        @for (role of p.roles; track role) {
-        <span class="profile-card__tag">{{ role }}</span>
-        }
-      </div>
-    </section>
+    }
   </div>
   }
 </main>

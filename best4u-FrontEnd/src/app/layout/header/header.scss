@@ -1,81 +1,157 @@
-@use "assets/styles/colors" as *;
-@use "assets/styles/typography" as *;
-@use "assets/styles/spacing" as *;
-
 .site-header {
-  display: flex;
-  align-items: center;
-  gap: $space-5;
-  padding: $space-4 $space-6;
-  background: $color-surface-raised;
-  border-bottom: 1px solid $color-border;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--b4u-surface-raised);
+  border-bottom: 1px solid var(--b4u-border);
+  box-shadow: var(--b4u-shadow-sm);
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 68px;
+  }
 
   &__logo {
-    font-family: $font-display;
-    font-weight: $font-weight-bold;
-    font-size: $font-size-lg;
-    color: $color-brand-strong;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Manrope", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: var(--b4u-brand-strong);
     text-decoration: none;
     flex-shrink: 0;
   }
 
+  &__mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--b4u-brand);
+    color: #fff;
+    font-size: 1.05rem;
+  }
+
+  &__portal-label {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--b4u-brand-soft);
+    color: var(--b4u-brand-text);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
   &__search {
     flex: 1;
-    max-width: 480px;
-
-    input {
-      width: 100%;
-      padding: $space-2 $space-3;
-      border: 1px solid $color-border;
-      border-radius: $radius-md;
-      font-family: $font-body;
-      font-size: $font-size-sm;
-      background: $color-surface;
-      color: $color-ink-muted;
-
-      &::placeholder {
-        color: $color-ink-muted;
-      }
-
-      &:disabled {
-        cursor: not-allowed;
-      }
-    }
+    min-width: 0;
+    max-width: 720px;
   }
 
   &__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-left: auto;
+    flex-shrink: 0;
   }
 
-  &__signin {
-    font-family: $font-body;
-    font-weight: $font-weight-medium;
-    font-size: $font-size-sm;
-    color: $color-ink-muted;
-    background: none;
-    border: none;
+  &__icon-btn,
+  &__orders {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--b4u-radius-sm);
+    background: transparent;
+    color: var(--b4u-ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
-    padding: 0;
 
     &:hover {
-      color: $color-brand;
+      background: var(--b4u-surface-sunken);
     }
   }
 
-  &__greeting {
-    font-family: $font-body;
-    font-size: $font-size-sm;
-    color: $color-ink-muted;
-    margin-right: $space-3;
+  &__signin {
+    margin-left: 4px;
   }
 
-  @media (max-width: 640px) {
-    flex-wrap: wrap;
+  // Category strip
+  &__cats {
+    border-top: 1px solid var(--b4u-border);
+    background: var(--b4u-surface-raised);
+  }
 
+  &__cats-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--b4u-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+
+    &:hover {
+      color: var(--b4u-brand-text);
+      border-bottom-color: var(--b4u-brand);
+    }
+
+    &--deal {
+      color: var(--b4u-deal);
+    }
+
+    &--quiet {
+      font-weight: 500;
+      color: var(--b4u-ink-muted);
+      font-size: 0.85rem;
+    }
+  }
+
+  &__spacer {
+    flex: 1;
+    min-width: 12px;
+  }
+
+  @media (max-width: 760px) {
+    &__main {
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      padding-block: 10px;
+    }
     &__search {
       order: 3;
+      flex-basis: 100%;
       max-width: none;
-      width: 100%;
+    }
+    &__orders span {
+      display: none;
+    }
+    &__cat--quiet,
+    &__spacer {
+      display: none;
     }
   }
 }

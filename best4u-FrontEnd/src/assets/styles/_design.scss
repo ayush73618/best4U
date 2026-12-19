@@ -1,0 +1,272 @@
+// Best4U design system: tokens and the small set of shared classes the storefront
+// and both portals are built from. Colours switch with html[data-theme="dark"].
+
+:root {
+  --b4u-deal: #c2370c;
+  --b4u-deal-bg: #fff0e8;
+  --b4u-cta: #ffb020;
+  --b4u-cta-hover: #f59e0b;
+  --b4u-cta-ink: #1f1500;
+  --b4u-star: #e8920a;
+  --b4u-success: #17794a;
+  --b4u-success-bg: #e5f6ed;
+  --b4u-danger: #b3261e;
+  --b4u-danger-bg: #fdecea;
+  --b4u-info-bg: #e7f3f4;
+  --b4u-brand-soft: #e3f0f1;
+  --b4u-surface-sunken: #eef2f1;
+  --b4u-radius-sm: 8px;
+  --b4u-radius: 12px;
+  --b4u-radius-lg: 18px;
+  --b4u-shadow-sm: 0 1px 2px rgba(16, 35, 31, 0.06), 0 1px 3px rgba(16, 35, 31, 0.08);
+  --b4u-shadow: 0 6px 20px rgba(16, 35, 31, 0.1);
+  --b4u-shadow-lg: 0 16px 40px rgba(16, 35, 31, 0.16);
+  --b4u-page-max: 1320px;
+}
+
+:root[data-theme="dark"] {
+  --b4u-deal: #ff8f66;
+  --b4u-deal-bg: #3a2218;
+  --b4u-cta: #ffb020;
+  --b4u-cta-hover: #ffc247;
+  --b4u-cta-ink: #1f1500;
+  --b4u-star: #f5b232;
+  --b4u-success: #4cc38a;
+  --b4u-success-bg: #14301f;
+  --b4u-danger: #ff8a80;
+  --b4u-danger-bg: #3b1a17;
+  --b4u-info-bg: #14292b;
+  --b4u-brand-soft: #14292b;
+  --b4u-surface-sunken: #131a19;
+  --b4u-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --b4u-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --b4u-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.b4u-container {
+  width: 100%;
+  max-width: var(--b4u-page-max);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+// ── Buttons ──────────────────────────────────────────────────────────────
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--b4u-radius-sm);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s, border-color 0.15s;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--cta {
+    background: var(--b4u-cta);
+    color: var(--b4u-cta-ink);
+    &:hover:not(:disabled) {
+      background: var(--b4u-cta-hover);
+    }
+  }
+
+  &--brand {
+    background: var(--b4u-brand);
+    color: #fff;
+    &:hover:not(:disabled) {
+      background: var(--b4u-brand-strong);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--b4u-ink);
+    border-color: var(--b4u-border);
+    &:hover:not(:disabled) {
+      border-color: var(--b4u-brand);
+      color: var(--b4u-brand-text);
+    }
+  }
+
+  &--block {
+    width: 100%;
+  }
+  &--lg {
+    padding: 14px 24px;
+    font-size: 1rem;
+  }
+  &--sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+}
+
+// ── Cards, chips, badges ─────────────────────────────────────────────────
+.surface-card {
+  background: var(--b4u-surface-raised);
+  border: 1px solid var(--b4u-border);
+  border-radius: var(--b4u-radius);
+  box-shadow: var(--b4u-shadow-sm);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: var(--b4u-brand-soft);
+  color: var(--b4u-brand-text);
+
+  &--deal {
+    background: var(--b4u-deal-bg);
+    color: var(--b4u-deal);
+  }
+  &--success {
+    background: var(--b4u-success-bg);
+    color: var(--b4u-success);
+  }
+  &--danger {
+    background: var(--b4u-danger-bg);
+    color: var(--b4u-danger);
+  }
+  &--muted {
+    background: var(--b4u-surface-sunken);
+    color: var(--b4u-ink-muted);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border: 1px solid var(--b4u-border);
+  border-radius: 999px;
+  background: var(--b4u-surface-raised);
+  color: var(--b4u-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: var(--b4u-brand);
+  }
+  &--active {
+    background: var(--b4u-brand);
+    border-color: var(--b4u-brand);
+    color: #fff;
+  }
+}
+
+// ── Prices and stars ─────────────────────────────────────────────────────
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  &__now {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--b4u-ink);
+  }
+  &__was {
+    font-size: 0.85rem;
+    color: var(--b4u-ink-muted);
+    text-decoration: line-through;
+  }
+  &__off {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--b4u-success);
+  }
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--b4u-ink-muted);
+
+  &__glyphs {
+    position: relative;
+    display: inline-block;
+    letter-spacing: 1px;
+    color: var(--b4u-border);
+    line-height: 1;
+  }
+  &__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--b4u-star);
+  }
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+
+  h2 {
+    font-size: 1.5rem;
+  }
+  a {
+    color: var(--b4u-brand-text);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    white-space: nowrap;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Responsive product grid shared by shop, home rails and seller listings.
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

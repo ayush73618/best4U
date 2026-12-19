@@ -1,6 +1,5 @@
-import { Component, OnInit, signal } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
-import { environment } from "../../../../environments/environment";
+import { Component, OnInit, computed, signal } from "@angular/core";
+import { ApiService } from "../../../core/services/api.service";
 import { ApiResponse } from "../../../core/models/api-response.model";
 
 // Matches SellerApplicationResponse from the backend exactly.
@@ -28,8 +27,17 @@ interface SellerApplication {
 export class SellerQueue implements OnInit {
   protected readonly applications = signal<SellerApplication[]>([]);
   protected readonly loading = signal(true);
+  protected readonly query = signal("");
+  // Searches shop, applicant, email and business address, so an admin can narrow by area.
+  protected readonly visible = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    if (!q) return this.applications();
+    return this.applications().filter((a) =>
+      [a.shopName, a.firstName, a.lastName, a.email, a.businessAddress, a.primaryCategory]
+        .some((v) => (v ?? "").toLowerCase().includes(q)));
+  });
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: ApiService) {}
 
   ngOnInit(): void {
     this.load();
@@ -39,7 +47,7 @@ export class SellerQueue implements OnInit {
     this.http
       .get<
         ApiResponse<SellerApplication[]>
-      >(`${environment.apiBaseUrl}/admin/sellers/pending`)
+      >(`/admin/sellers/pending`)
       .subscribe((res) => {
         this.applications.set(res.data);
         this.loading.set(false);
@@ -50,7 +58,7 @@ export class SellerQueue implements OnInit {
     this.http
       .put<
         ApiResponse<void>
-      >(`${environment.apiBaseUrl}/admin/sellers/${userId}/approve`, {})
+      >(`/admin/sellers/${userId}/approve`, {})
       .subscribe(() => this.load());
   }
 
@@ -58,7 +66,7 @@ export class SellerQueue implements OnInit {
     this.http
       .put<
         ApiResponse<void>
-      >(`${environment.apiBaseUrl}/admin/sellers/${userId}/reject`, {})
+      >(`/admin/sellers/${userId}/reject`, {})
       .subscribe(() => this.load());
   }
 }

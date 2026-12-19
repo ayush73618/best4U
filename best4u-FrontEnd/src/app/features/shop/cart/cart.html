@@ -1,55 +1,217 @@
-<h1 style="margin-bottom: 16px">Your cart</h1>
-
 @if (cartService.items().length === 0) {
 <app-empty-state
   icon="🛒"
-  title="Your cart is empty"
-  message="Looks like you haven't added anything yet. Browse our catalog to get started."
-  actionLabel="Browse products"
+  title="Your Cart is Empty"
+  message="Start shopping and add items to your cart."
+  actionLabel="Start Shopping"
   actionRoute="/shop"
+  [actionPrimary]="true"
 />
-} @else { @for (item of cartService.items(); track item.id) {
-<div class="cart-item">
-  <img
-    class="cart-item__image"
-    [src]="imageFor(item)"
-    [alt]="item.productName"
-  />
-  <span class="cart-item__name">{{ item.productName }}</span>
-  <span class="cart-item__price"
-    >₹{{ item.unitPrice | number: '1.0-0' }} each</span
-  >
-  <input
-    type="number"
-    class="cart-item__qty"
-    min="1"
-    [value]="item.quantity"
-    (change)="updateQuantity(item.productId, $any($event.target).value)"
-  />
-  <span class="cart-item__total">₹{{ item.lineTotal | number: '1.0-0' }}</span>
-  <button
-    class="shop-button shop-button--ghost"
-    type="button"
-    (click)="removeItem(item.id)"
-  >
-    ✕
-  </button>
-</div>
-}
-
-<div class="shop-summary">
-  <div class="shop-summary__row shop-summary__row--total">
-    <span>Total</span>
-    <span>₹{{ cartService.total() | number: '1.0-0' }}</span>
+} @else {
+<header class="page-header">
+  <div>
+    <h1 class="page-header__title">Your Shopping Cart</h1>
+    <p class="page-header__sub">
+      Review your items before proceeding. ·
+      {{ cartService.itemCount() }}
+      {{ cartService.itemCount() === 1 ? 'item' : 'items' }}
+    </p>
   </div>
+  <a class="page-header__link" routerLink="/shop">← Continue Shopping</a>
+</header>
+
+<div class="cart-layout">
+  <section aria-label="Cart items">
+    @for (group of groups(); track group.key) {
+    <div class="cart-group">
+      <div class="cart-group__head">
+        <span class="cart-group__seller"
+          >Sold by {{ group.sellerName ?? 'Best4U' }}</span
+        >
+        @if (group.delivery; as d) {
+        <span class="cart-group__meta">
+          {{ d.deliveryFee > 0 ? 'Delivery ₹' + (d.deliveryFee | number: '1.0-0')
+          : 'Free delivery' }} @if (etaText(d.minDays, d.maxDays); as eta) {
+          · Estimated delivery {{ eta }} }
+        </span>
+        }
+      </div>
+
+      @if (group.delivery; as d) { @if (d.freeDeliveryThreshold) {
+      <div
+        class="free-progress"
+        [class.free-progress--done]="d.amountToFreeDelivery === null"
+      >
+        <p class="free-progress__text">
+          @if (d.amountToFreeDelivery !== null) { Add {{ d.amountToFreeDelivery | inr }} more for free delivery } @else { You've unlocked
+          free delivery }
+        </p>
+        <div class="free-progress__bar">
+          <div
+            class="free-progress__fill"
+            [style.width.%]="progress(d)"
+          ></div>
+        </div>
+      </div>
+      } } @for (item of group.items; track item.id) {
+      <article class="cart-line">
+        <a [routerLink]="['/shop/products', item.productId]">
+          <img loading="lazy" decoding="async"
+            class="cart-line__image"
+            [src]="imageFor(item)"
+            [alt]="item.productName"
+          />
+        </a>
+
+        <div class="cart-line__body">
+          <a
+            class="cart-line__name"
+            [routerLink]="['/shop/products', item.productId]"
+            >{{ item.productName }}</a
+          >
+          @if (item.variantName) {
+          <span class="variant-tag">{{ item.variantName }}</span>
+          }
+          <span class="cart-line__price">
+            @if (item.listPrice > item.unitPrice) {
+            <span class="price-was">{{ item.listPrice | inr }}</span
+            >} {{ item.unitPrice | inr }} each
+          </span>
+          @if (item.taxPercent > 0) {
+          <span class="cart-line__tax">+ {{ item.taxPercent }}% tax</span>
+          }
+          <div class="qty-stepper" role="group" aria-label="Quantity">
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              [disabled]="busy() || item.quantity <= 1"
+              (click)="changeQuantity(item, -1)"
+            >
+              −
+            </button>
+            <span>{{ item.quantity }}</span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              [disabled]="busy()"
+              (click)="changeQuantity(item, 1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <div class="cart-line__side">
+          <span class="cart-line__total"
+            >{{ item.lineTotal | inr }}</span
+          >
+          <button
+            class="cart-line__remove"
+            type="button"
+            [disabled]="busy()"
+            (click)="removeItem(item.id)"
+          >
+            Remove
+          </button>
+        </div>
+      </article>
+      }
+    </div>
+    }
+  </section>
+
+  <aside class="cart-summary" aria-label="Order summary">
+    <h2 class="cart-summary__title">Order Summary</h2>
+
+    @if (cartService.summary(); as s) {
+    <div class="cart-summary__row">
+      <span
+        >Subtotal ({{ cartService.itemCount() }}
+        {{ cartService.itemCount() === 1 ? 'item' : 'items' }})</span
+      >
+      <span>{{ s.subtotal | inr }}</span>
+    </div>
+    @if (s.discount > 0) {
+    <div class="cart-summary__row cart-summary__row--discount">
+      <span>Discount ({{ s.couponCode }})</span>
+      <span>− {{ s.discount | inr }}</span>
+    </div>
+    } @if (s.tax > 0) {
+    <div class="cart-summary__row">
+      <span>Tax</span>
+      <span>{{ s.tax | inr }}</span>
+    </div>
+    }
+    <div class="cart-summary__row">
+      <span>Delivery</span>
+      <span>{{ s.deliveryFee > 0 ? '₹' + (s.deliveryFee | number: '1.0-2') :
+        'Free' }}</span>
+    </div>
+    <div class="cart-summary__row cart-summary__row--total">
+      <span>Total</span>
+      <span>{{ s.total | inr }}</span>
+    </div>
+    @if (etaText(s.etaMinDays, s.etaMaxDays); as eta) {
+    <p class="cart-summary__note">Estimated delivery: {{ eta }}</p>
+    } } @else {
+    <div class="cart-summary__row cart-summary__row--total">
+      <span>Total</span>
+      <span>{{ cartService.total() | inr }}</span>
+    </div>
+    }
+
+    <div class="coupon-box">
+      @if (cartService.summary()?.couponCode; as code) {
+      <div class="coupon-box__applied">
+        <span>Coupon {{ code }} applied</span>
+        <button type="button" (click)="removeCoupon()">Remove</button>
+      </div>
+      } @else {
+      <label class="coupon-box__label" for="couponInput">Have a coupon?</label>
+      <div class="coupon-box__row">
+        <input
+          id="couponInput"
+          type="text"
+          maxlength="20"
+          placeholder="Enter code"
+          [value]="couponInput()"
+          (input)="couponInput.set($any($event.target).value)"
+          (keydown.enter)="applyCoupon()"
+        />
+        <button type="button" (click)="applyCoupon()">Apply</button>
+      </div>
+      @if (cartService.summary()?.couponError; as err) {
+      <p class="coupon-box__error">{{ err }}</p>
+      } }
+    </div>
+
+    <button
+      class="shop-button cart-summary__cta"
+      type="button"
+      (click)="goToCheckout()"
+    >
+      Proceed to checkout
+    </button>
+  </aside>
 </div>
 
-<button
-  class="shop-button"
-  type="button"
-  style="margin-top: 16px"
-  (click)="goToCheckout()"
->
-  Proceed to checkout
-</button>
-}
+@if (recommendations().length > 0) {
+<section class="cart-recs" aria-label="You may also like">
+  <h2 class="cart-recs__title">You May Also Like</h2>
+  <div class="cart-recs__grid">
+    @for (product of recommendations(); track product.id) {
+    <a class="product-card" [routerLink]="['/shop/products', product.id]">
+      <img loading="lazy" decoding="async"
+        class="product-card__image"
+        [src]="productImage(product)"
+        [alt]="product.name"
+      />
+      <span class="product-card__name">{{ product.name }}</span>
+      <span class="product-card__price"
+        >{{ product.price | inr }}</span
+      >
+    </a>
+    }
+  </div>
+</section>
+} }

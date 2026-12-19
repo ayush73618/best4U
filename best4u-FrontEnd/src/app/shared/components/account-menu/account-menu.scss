@@ -16,11 +16,32 @@
     color: $color-ink;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
     &:hover {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
     }
   }
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--b4u-brand);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  &__name {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   &__caret {
     font-size: 0.7rem;
   }

@@ -1,6 +1,3 @@
 # platform/dashboard
 
-The personalized post-login homepage (Section 13): tasks, notes, expenses,
-favorite/recently-used tools, shopping, AI assistant, all in one view.
-Genuinely a Phase-later feature — depends on most other modules existing
-first, listed here now only so the folder's purpose is on record.
+Reserved for a personalised signed-in home (tasks, notes, favourite tools). Not built yet. Seller and admin dashboards are different: they live in `shared/components/portal-dashboard` and use `/seller/stats` and `/admin/stats`.

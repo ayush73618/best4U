@@ -5,7 +5,7 @@
 .search-bar {
   position: relative;
   flex: 1;
-  max-width: 480px;
+  width: 100%;
 
   &__input-wrap {
     position: relative;
@@ -15,19 +15,21 @@
 
   &__icon {
     position: absolute;
-    left: $space-3;
-    font-size: 0.9rem;
+    left: 14px;
+    display: inline-flex;
+    color: var(--b4u-ink-muted);
     pointer-events: none;
   }
 
   &__input {
     width: 100%;
-    padding: $space-2 $space-5 $space-2 2.2rem;
-    border: 1px solid $color-border;
-    border-radius: $radius-pill;
+    padding: 12px 120px 12px 44px;
+    border: 1.5px solid var(--b4u-border);
+    border-radius: 12px;
     font-family: $font-body;
-    font-size: $font-size-sm;
-    background: $color-surface;
+    font-size: 0.95rem;
+    color: var(--b4u-ink);
+    background: var(--b4u-surface);
     transition:
       border-color 0.15s,
       box-shadow 0.15s;
@@ -35,7 +37,8 @@
     &:focus-visible {
       border-color: $color-brand;
       outline: none;
-      box-shadow: 0 0 0 3px rgba(15, 82, 87, 0.12);
+      background: var(--b4u-surface-raised);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--b4u-brand) 18%, transparent);
     }
 
     &::-webkit-search-cancel-button {
@@ -43,9 +46,29 @@
     }
   }
 
+  &__go {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    bottom: 5px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--b4u-brand);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--b4u-brand-strong);
+    }
+  }
+
   &__clear {
     position: absolute;
-    right: $space-3;
+    right: 92px;
     background: none;
     border: none;
     color: $color-ink-muted;
@@ -138,7 +161,7 @@
     border: none;
     border-top: 1px solid $color-border;
     margin-top: $space-1;
-    color: $color-brand;
+    color: var(--b4u-brand-text);
     font-family: $font-body;
     font-size: $font-size-sm;
     font-weight: $font-weight-medium;

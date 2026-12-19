@@ -1,0 +1,129 @@
+@use "assets/styles/shop" as *;
+@use "assets/styles/colors" as *;
+@use "assets/styles/typography" as *;
+@use "assets/styles/spacing" as *;
+
+.coupons {
+  &__title {
+    font-family: $font-display;
+    font-size: $font-size-xl;
+    margin: 0 0 $space-1;
+  }
+
+  &__intro {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: $color-ink-muted;
+    margin: 0 0 $space-4;
+  }
+
+  &__form {
+    background: $color-surface-raised;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    padding: $space-5;
+    margin-bottom: $space-5;
+    max-width: 1000px;
+  }
+
+  &__form-title {
+    font-family: $font-display;
+    font-size: $font-size-lg;
+    margin: 0 0 $space-4;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+  }
+
+  &__field {
+    flex: 1 1 160px;
+    margin-bottom: $space-3;
+
+    label {
+      display: block;
+      font-family: $font-body;
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+      margin-bottom: $space-1;
+    }
+    input,
+    select {
+      width: 100%;
+      padding: $space-2 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: $font-body;
+      font-size: $font-size-base;
+      background: $color-surface;
+    }
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin-bottom: $space-3;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+  }
+
+  &__error {
+    font-family: $font-body;
+    font-size: $font-size-sm;
+    color: #b3261e;
+    margin: 0 0 $space-3;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-2;
+  }
+
+  &__list {
+    max-width: 1000px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    background: $color-surface-raised;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    margin-bottom: $space-2;
+    font-family: $font-body;
+    font-size: $font-size-sm;
+  }
+
+  &__meta {
+    display: block;
+    color: $color-ink-muted;
+    font-size: $font-size-xs;
+    margin-top: 2px;
+  }
+
+  &__item-actions {
+    display: flex;
+    gap: $space-3;
+    flex-shrink: 0;
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--b4u-brand-text);
+      font-family: $font-body;
+      font-size: $font-size-sm;
+      cursor: pointer;
+    }
+  }
+
+  &__delete {
+    color: #b3261e !important;
+  }
+}

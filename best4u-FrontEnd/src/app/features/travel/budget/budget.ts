@@ -1,7 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ApiService } from '../../../core/services/api.service';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface BudgetItem {
@@ -30,9 +29,9 @@ export class Budget implements OnInit {
 
   protected readonly total = computed(() => this.items().reduce((sum, i) => sum + i.amount, 0));
 
-  constructor(private route: ActivatedRoute, private http: HttpClient) {
+  constructor(private route: ActivatedRoute, private http: ApiService) {
     this.tripId = Number(this.route.parent?.snapshot.paramMap.get('tripId'));
-    this.baseUrl = `${environment.apiBaseUrl}/travel/trips/${this.tripId}/budget`;
+    this.baseUrl = `/travel/trips/${this.tripId}/budget`;
   }
 
   ngOnInit(): void {

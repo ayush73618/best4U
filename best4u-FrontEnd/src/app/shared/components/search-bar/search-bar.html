@@ -1,6 +1,6 @@
 <div class="search-bar">
   <div class="search-bar__input-wrap">
-    <span class="search-bar__icon">🔍</span>
+    <span class="search-bar__icon"><app-icon name="search" [size]="18" /></span>
     <input
       type="search"
       class="search-bar__input"
@@ -10,6 +10,7 @@
       (keydown.enter)="seeAllResults()"
       aria-label="Search products"
     />
+    <button class="search-bar__go" type="button" (click)="seeAllResults()">Search</button>
     @if (query()) {
     <button
       class="search-bar__clear"
@@ -17,7 +18,7 @@
       (click)="clear()"
       aria-label="Clear search"
     >
-      ✕
+      <app-icon name="close" [size]="14" />
     </button>
     }
   </div>
@@ -35,11 +36,11 @@
       role="option"
       (click)="goToProduct(product.id)"
     >
-      <img [src]="imageFor(product)" [alt]="product.name" />
+      <img loading="lazy" decoding="async" [src]="imageFor(product)" [alt]="product.name" />
       <div class="search-bar__result-text">
         <span class="search-bar__result-name">{{ product.name }}</span>
         <span class="search-bar__result-price"
-          >₹{{ product.price | number: '1.0-0' }}</span
+          >{{ product.price | inr }}</span
         >
       </div>
     </button>

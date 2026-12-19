@@ -1,4 +1,5 @@
 import { Routes } from "@angular/router";
+import { authGuard } from "./core/guards/auth.guard";
 
 // Every feature module is lazy-loaded and self-contained under features/.
 // Adding a new module (tools, finance, productivity, ...) means adding one
@@ -58,14 +59,27 @@ export const routes: Routes = [
       ),
   },
   {
+    path: "seller",
+    loadChildren: () =>
+      import("./features/seller/seller.routes").then((m) => m.SELLER_ROUTES),
+  },
+  {
     path: "admin",
     loadChildren: () =>
       import("./features/admin/admin.routes").then((m) => m.ADMIN_ROUTES),
   },
   {
     path: "profile",
+    canActivate: [authGuard],
+    title: "Profile · Best4U",
     loadComponent: () =>
       import("./features/profile/profile").then((m) => m.Profile),
+  },
+  {
+    path: "**",
+    title: "Page not found · Best4U",
+    loadComponent: () =>
+      import("./features/not-found/not-found").then((m) => m.NotFound),
   },
   // Coming in the next steps, once core/auth + the backend API contract exist:
   // {

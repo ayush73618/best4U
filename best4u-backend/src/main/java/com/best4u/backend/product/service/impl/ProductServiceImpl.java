@@ -1,6 +1,14 @@
 package com.best4u.backend.product.service.impl;
 
+import java.math.BigDecimal;
+
 import com.best4u.backend.common.ApiException;
+import com.best4u.backend.delivery.service.TaxRateService;
+import com.best4u.backend.pricing.PriceMath;
+import com.best4u.backend.product.dto.VariantRequest;
+import com.best4u.backend.product.dto.VariantResponse;
+import com.best4u.backend.product.entity.ProductVariant;
+import com.best4u.backend.product.repository.ProductVariantRepository;
 import com.best4u.backend.product.dto.ProductMapper;
 import com.best4u.backend.product.dto.ProductRequest;
 import com.best4u.backend.product.dto.ProductResponse;
@@ -37,12 +45,18 @@ public class ProductServiceImpl implements ProductService {
 	    private final SellerProfileRepository sellerProfileRepository;
 
 	    private final ReviewRepository reviewRepository;
+	    private final ProductVariantRepository variantRepository;
+	    private final TaxRateService taxRateService;
 
 	    public ProductServiceImpl(ProductRepository productRepository,
 	                               UserRepository userRepository,
 	                               ImageStorageService imageStorageService,
 	                               SellerProfileRepository sellerProfileRepository,
-	                               ReviewRepository reviewRepository) {
+	                               ReviewRepository reviewRepository,
+	                               ProductVariantRepository variantRepository,
+	                               TaxRateService taxRateService) {
+	        this.variantRepository = variantRepository;
+	        this.taxRateService = taxRateService;
 	        this.productRepository = productRepository;
 	        this.userRepository = userRepository;
 	        this.imageStorageService = imageStorageService;
@@ -52,8 +66,17 @@ public class ProductServiceImpl implements ProductService {
 
 	    @Override
 	    public Page<ProductResponse> listAll(Long categoryId, String search, Pageable pageable) {
+	        return listAll(categoryId, search, null, null, null, null, pageable);
+	    }
+
+	    @Override
+	    public Page<ProductResponse> listAll(Long categoryId, String search, java.math.BigDecimal minPrice,
+	            java.math.BigDecimal maxPrice, Boolean inStock, Boolean onSale, Pageable pageable) {
 	        var spec = ProductSpecifications.belongsToCategory(categoryId)
 	                .and(ProductSpecifications.nameOrDescriptionContains(search))
+	                .and(ProductSpecifications.priceBetween(minPrice, maxPrice))
+	                .and(ProductSpecifications.inStockOnly(inStock))
+	                .and(ProductSpecifications.onSaleOnly(onSale))
 	                .and(ProductSpecifications.isApproved());
 	        return productRepository.findAll(spec, pageable).map(this::toResponse);
 	    }
@@ -76,12 +99,54 @@ public class ProductServiceImpl implements ProductService {
             throw new ApiException(HttpStatus.FORBIDDEN, "You need to be an approved seller to list products.");
         }
 
+        List<VariantRequest> variantRequests = request.getVariants() == null ? List.of() : request.getVariants();
+        if (variantRequests.isEmpty()) {
+            if (request.getPrice() == null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Price is required.");
+            }
+            if (request.getStockQuantity() == null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Stock quantity is required.");
+            }
+        }
+
         Product product = ProductMapper.toEntity(request);
         product.setImageUrls(imageStorageService.storeAll(images));
         product.setSellerId(sellerId);
         product.setStatus(ProductStatus.PENDING_REVIEW);
+        product.setTaxPercent(request.getTaxPercent());
+        product.setDiscountPercent(
+                request.getDiscountPercent() != null && request.getDiscountPercent() > 0
+                        ? request.getDiscountPercent() : null);
+        if (!variantRequests.isEmpty()) {
+            // Placeholders until the variants are saved and synced below.
+            product.setPrice(variantRequests.get(0).getPrice());
+            product.setStockQuantity(0);
+        }
+        product = productRepository.save(product);
 
-        return toResponse(productRepository.save(product));
+        for (VariantRequest vr : variantRequests) {
+            ProductVariant variant = new ProductVariant();
+            variant.setProductId(product.getId());
+            variant.setName(vr.getName().trim());
+            variant.setPrice(vr.getPrice());
+            variant.setStockQuantity(vr.getStockQuantity());
+            variantRepository.save(variant);
+        }
+        if (!variantRequests.isEmpty()) {
+            syncFromVariants(product);
+            product = productRepository.save(product);
+        }
+
+        return toResponse(product);
+    }
+
+    // Keeps the product's own price/stock in step with its variants (lowest
+    // price, total stock), for anything that reads the product row directly.
+    private void syncFromVariants(Product product) {
+        List<ProductVariant> variants = variantRepository.findByProductIdOrderByIdAsc(product.getId());
+        if (variants.isEmpty()) return;
+        product.setPrice(variants.stream().map(ProductVariant::getPrice).min(BigDecimal::compareTo).orElse(product.getPrice()));
+        product.setStockQuantity(variants.stream().mapToInt(ProductVariant::getStockQuantity).sum());
     }
 
     @Override
@@ -153,12 +218,37 @@ public class ProductServiceImpl implements ProductService {
                         "Listing not found or not yours."));
 
         boolean contentChanged = false;
+        boolean hasVariants = variantRepository.existsByProductId(product.getId());
 
+        if (hasVariants && (request.getPrice() != null || request.getStockQuantity() != null)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "This product has options. Change price and stock on each option instead.");
+        }
         if (request.getPrice() != null) {
             product.setPrice(request.getPrice());
         }
         if (request.getStockQuantity() != null) {
             product.setStockQuantity(request.getStockQuantity());
+        }
+        // 0 removes the sale discount.
+        if (request.getDiscountPercent() != null) {
+            product.setDiscountPercent(request.getDiscountPercent() > 0 ? request.getDiscountPercent() : null);
+        }
+        if (Boolean.TRUE.equals(request.getUseDefaultTax())) {
+            product.setTaxPercent(null);
+        } else if (request.getTaxPercent() != null) {
+            product.setTaxPercent(request.getTaxPercent());
+        }
+        if (request.getVariants() != null) {
+            for (ProductUpdateRequest.VariantUpdate update : request.getVariants()) {
+                ProductVariant variant = variantRepository.findById(update.getId())
+                        .filter(v -> v.getProductId().equals(product.getId()))
+                        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Option not found on this listing."));
+                if (update.getPrice() != null) variant.setPrice(update.getPrice());
+                if (update.getStockQuantity() != null) variant.setStockQuantity(update.getStockQuantity());
+                variantRepository.save(variant);
+            }
+            syncFromVariants(product);
         }
         if (request.getName() != null && !request.getName().isBlank()) {
             product.setName(request.getName());
@@ -185,14 +275,34 @@ public class ProductServiceImpl implements ProductService {
         double avg = reviewRepository.findAverageRatingByProductId(product.getId()).orElse(0.0);
         long count = reviewRepository.countByProductId(product.getId());
 
+        // With variants, price is "from" the cheapest one and stock is the
+        // total across them; otherwise the product's own values apply.
+        Double discount = product.getDiscountPercent();
+        List<ProductVariant> variants = variantRepository.findByProductIdOrderByIdAsc(product.getId());
+        BigDecimal listPrice = variants.isEmpty()
+                ? product.getPrice()
+                : variants.stream().map(ProductVariant::getPrice).min(BigDecimal::compareTo).orElse(product.getPrice());
+        int stock = variants.isEmpty()
+                ? product.getStockQuantity()
+                : variants.stream().mapToInt(ProductVariant::getStockQuantity).sum();
+        List<VariantResponse> variantResponses = variants.stream()
+                .map(v -> new VariantResponse(v.getId(), v.getName(),
+                        PriceMath.salePrice(v.getPrice(), discount), PriceMath.round2(v.getPrice()),
+                        v.getStockQuantity(), v.getStockQuantity() > 0))
+                .toList();
+
         return ProductResponse.builder()
                 .id(product.getId())
                 .name(product.getName())
                 .description(product.getDescription())
-                .price(product.getPrice())
+                .price(PriceMath.salePrice(listPrice, discount))
+                .listPrice(PriceMath.round2(listPrice))
+                .discountPercent(discount == null ? 0.0 : discount)
+                .taxPercent(taxRateService.resolve(product))
+                .variants(variantResponses)
                 .categoryId(product.getCategoryId())
-                .stockQuantity(product.getStockQuantity())
-                .inStock(product.getStockQuantity() != null && product.getStockQuantity() > 0)
+                .stockQuantity(stock)
+                .inStock(stock > 0)
                 .imageUrls(product.getImageUrls())
                 .imageUrl(thumbnail)
                 .status(product.getStatus())

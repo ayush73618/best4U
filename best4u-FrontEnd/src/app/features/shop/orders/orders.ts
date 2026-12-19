@@ -1,73 +1,57 @@
+import { InrPipe } from "../../../shared/pipes/inr.pipe";
 import { Component, OnInit, inject, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { HttpClient } from "@angular/common/http";
-import { environment } from "../../../../environments/environment";
+import { ApiService } from "../../../core/services/api.service";
+import { RouterLink } from "@angular/router";
 import { ApiResponse } from "../../../core/models/api-response.model";
 import { Order, OrderItem, Page } from "../../../core/models/shop.model";
 import { ImageService } from "../../../core/services/image.service";
-import { RouterLink } from "@angular/router";
 import { EmptyState } from "../../../shared/components/empty-state/empty-state";
 import { Skeleton } from "../../../shared/components/skeleton/skeleton";
+import { statusLabel } from "../../../shared/utilities/order-status";
 
 @Component({
   selector: "app-orders",
   standalone: true,
-  imports: [CommonModule, EmptyState, Skeleton, RouterLink],
+  imports: [InrPipe, CommonModule, EmptyState, Skeleton, RouterLink],
   templateUrl: "./orders.html",
   styleUrl: "./orders.scss",
 })
 export class Orders implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiService);
   private readonly imageService = inject(ImageService);
 
   protected readonly orders = signal<Order[]>([]);
   protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+
+  protected readonly statusLabel = statusLabel;
 
   ngOnInit(): void {
     this.load();
   }
 
-  private load(): void {
+  protected load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
     this.http
-      .get<ApiResponse<Page<Order>>>(`${environment.apiBaseUrl}/orders`)
-      .subscribe((res) => {
-        this.orders.set(res.data.content);
-        this.loading.set(false);
+      .get<ApiResponse<Page<Order>>>(`/orders`)
+      .subscribe({
+        next: (res) => {
+          this.orders.set(res.data.content);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
   }
 
-  protected imageFor(item: OrderItem): string {
+  protected imageFor(item: OrderItem | undefined): string {
     return this.imageService.resolveFirst(
-      item.imageUrl ? [item.imageUrl] : [],
-      "https://placehold.co/48x48/e8e8e8/999999?text=%20",
+      item?.imageUrl ? [item.imageUrl] : [],
+      "/placeholder-product.svg",
     );
-  }
-
-  protected statusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      PENDING: "Payment pending",
-      PAID: "Order confirmed",
-      FAILED: "Payment failed",
-      CANCELLED: "Cancelled",
-      SHIPPED: "Shipped",
-      DELIVERED: "Delivered",
-    };
-    return labels[status] ?? status;
-  }
-
-  // Shows the next expected state so the user knows what to anticipate.
-  protected nextStep(status: string): string | null {
-    const next: Record<string, string> = {
-      PAID: "Your order will be shipped soon.",
-      SHIPPED: "Expected delivery in 2–5 business days.",
-    };
-    return next[status] ?? null;
-  }
-
-  // A step is "done" if the order has passed it in the state machine,
-  // not counting PAID as done when status is still PAID itself, etc.
-  protected isDone(orderStatus: string, step: string): boolean {
-    const order = ["PAID", "SHIPPED", "DELIVERED"];
-    return order.indexOf(orderStatus) > order.indexOf(step);
   }
 }

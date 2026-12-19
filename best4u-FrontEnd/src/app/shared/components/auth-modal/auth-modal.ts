@@ -1,6 +1,7 @@
 import { Component, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
-import { AuthService } from "../../../core/auth/auth.service";
+import { finalize } from "rxjs";
+import { AuthService, LoginResult } from "../../../core/auth/auth.service";
 import { AuthModalService } from "../../../core/auth/auth-modal.service";
 import { FADE_IN } from "../../../animations";
 
@@ -25,12 +26,25 @@ export class AuthModal {
   protected readonly registerPassword = signal("");
   protected readonly mobileNumber = signal("");
 
+  // Second step: set once the password step succeeds and a code was emailed.
+  protected readonly challenge = signal<{ id: string; email: string } | null>(null);
+  protected readonly code = signal("");
+  protected readonly resendIn = signal(0);
+  private resendTimer?: ReturnType<typeof setInterval>;
+
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly loading = signal(false);
 
   protected close(): void {
     this.modalService.close();
+    this.leaveCodeStep();
     this.errorMessage.set(null);
+    this.loading.set(false);
+  }
+
+  protected goForgotPassword(): void {
+    this.close();
+    this.router.navigateByUrl('/auth/forgot-password');
   }
 
   protected onBackdropClick(): void {
@@ -74,12 +88,10 @@ export class AuthModal {
 
     this.authService
       .login({ email: this.loginEmail(), password: this.loginPassword() })
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: () => this.onAuthSuccess(),
-        error: (err) => {
-          this.errorMessage.set(err.message);
-          this.loading.set(false);
-        },
+        next: (res) => this.afterPasswordStep(res.data),
+        error: (err) => this.errorMessage.set(err.message),
       });
   }
 
@@ -108,13 +120,80 @@ export class AuthModal {
         password: this.registerPassword(),
         mobileNumber: this.mobileNumber() || undefined,
       })
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: () => this.onAuthSuccess(),
+        next: (res) => this.afterPasswordStep(res.data),
+        error: (err) => this.errorMessage.set(err.message),
+      });
+  }
+
+  private afterPasswordStep(result: LoginResult): void {
+    if (result.requires2fa && result.challengeId) {
+      this.challenge.set({ id: result.challengeId, email: result.maskedEmail ?? "your email" });
+      this.code.set("");
+      this.startResendTimer();
+      return;
+    }
+    this.onAuthSuccess();
+  }
+
+  protected onCodeInput(value: string): void {
+    this.code.set(value.replace(/\D/g, "").slice(0, 6));
+  }
+
+  protected submitCode(): void {
+    const challenge = this.challenge();
+    if (!challenge) return;
+    if (this.code().length !== 6) {
+      this.errorMessage.set("Enter the 6-digit code.");
+      return;
+    }
+    this.loading.set(true);
+    this.errorMessage.set(null);
+    this.authService
+      .verifyCode(challenge.id, this.code())
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: () => {
+          this.leaveCodeStep();
+          this.onAuthSuccess();
+        },
         error: (err) => {
           this.errorMessage.set(err.message);
-          this.loading.set(false);
+          this.code.set("");
         },
       });
+  }
+
+  protected resendCode(): void {
+    const challenge = this.challenge();
+    if (!challenge || this.resendIn() > 0) return;
+    this.errorMessage.set(null);
+    this.authService.resendCode(challenge.id).subscribe({
+      next: () => this.startResendTimer(),
+      error: (err) => this.errorMessage.set(err.message),
+    });
+  }
+
+  protected backFromCode(): void {
+    this.leaveCodeStep();
+    this.errorMessage.set(null);
+  }
+
+  private startResendTimer(): void {
+    clearInterval(this.resendTimer);
+    this.resendIn.set(30);
+    this.resendTimer = setInterval(() => {
+      this.resendIn.update((n) => Math.max(0, n - 1));
+      if (this.resendIn() === 0) clearInterval(this.resendTimer);
+    }, 1000);
+  }
+
+  private leaveCodeStep(): void {
+    clearInterval(this.resendTimer);
+    this.challenge.set(null);
+    this.code.set("");
+    this.resendIn.set(0);
   }
 
   private onAuthSuccess(): void {
@@ -122,6 +201,10 @@ export class AuthModal {
     // Read redirectTo BEFORE close() — close() may clear it
     const redirectTo = this.modalService.redirectTo();
     this.modalService.close();
+    // The modal outlives the login, so clear typed credentials and any
+    // old error instead of leaving them for the next time it opens.
+    this.resetFields();
+    this.errorMessage.set(null);
 
     if (!user) return;
 
@@ -131,7 +214,7 @@ export class AuthModal {
     }
 
     if (user.sellerStatus === "APPROVED") {
-      this.router.navigateByUrl("/shop/my-listings");
+      this.router.navigateByUrl("/seller");
       return;
     }
 

@@ -52,7 +52,7 @@
       background: $color-surface;
     }
     &--active {
-      color: $color-brand;
+      color: var(--b4u-brand-text);
       font-weight: $font-weight-bold;
     }
   }

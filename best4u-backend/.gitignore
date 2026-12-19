@@ -8,3 +8,8 @@ target/
 .project
 .factorypath
 application-local.properties
+uploads/
+*.zip
+.env
+tools/.pexels-key
+tools/.pixabay-key

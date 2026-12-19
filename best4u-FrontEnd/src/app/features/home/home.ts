@@ -1,128 +1,152 @@
-import { Component, OnInit, computed, inject, signal } from "@angular/core";
-import { DecimalPipe } from "@angular/common";
-import { HttpClient } from "@angular/common/http";
-import { Router, RouterLink } from "@angular/router";
-import { environment } from "../../../environments/environment";
+import { Component, OnDestroy, OnInit, computed, inject, signal } from "@angular/core";
+import { ApiService } from "../../core/services/api.service";
+import { Reveal, FadeImage } from "../../shared/directives/reveal.directive";
+import { RouterLink } from "@angular/router";
 import { ApiResponse } from "../../core/models/api-response.model";
 import { AuthService } from "../../core/auth/auth.service";
+import { RoleService } from "../../core/auth/role.service";
 import { BrandRegistryService } from "../../core/services/brand-registry.service";
-import { CartService } from "../../core/services/cart.service";
 import { ImageService } from "../../core/services/image.service";
-import { Order, Page, Product } from "../../core/models/shop.model";
+import { QuickAddService } from "../../core/services/quick-add.service";
+import { Category, Page, Product } from "../../core/models/shop.model";
+import { ProductCard } from "../../shared/components/product-card/product-card";
+import { Icon } from "../../shared/components/icon/icon";
 
-const BRAND_ICONS: Record<string, string | undefined> = {
-  bp4u: "🛍️",
-  bf4u: "🍔",
-  bg4u: "🥬",
-  bau4u: "🪙",
-  bt4u: "🧮",
-  bm4u: "💰",
-  bw4u: "✅",
-  bd4u: "📄",
-  bc4u: "💻",
-  btr4u: "✈️",
+const BRAND_ICON: Record<string, string> = {
+  bt4u: "tools",
+  bm4u: "wallet",
+  bw4u: "clipboard",
+  bd4u: "box",
+  bc4u: "settings",
+  btr4u: "plane",
 };
 
-interface QuickCard {
-  label: string;
-  value: string;
-  sub: string;
-  route: string;
+interface Slide {
+  eyebrow: string;
+  title: string;
+  text: string;
+  cta: string;
+  link: string;
+  query?: Record<string, string | number | boolean>;
+  tone: "teal" | "amber" | "plum";
+  image?: string;
 }
 
 @Component({
   selector: "app-home",
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, ProductCard, Icon, Reveal, FadeImage],
   templateUrl: "./home.html",
   styleUrl: "./home.scss",
 })
-export class Home implements OnInit {
+export class Home implements OnInit, OnDestroy {
   protected readonly registry = inject(BrandRegistryService);
   protected readonly authService = inject(AuthService);
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
-  private readonly cartService = inject(CartService);
-  private readonly imageService = inject(ImageService);
+  protected readonly roles = inject(RoleService);
+  private readonly http = inject(ApiService);
+  private readonly images = inject(ImageService);
+  private readonly quickAdd = inject(QuickAddService);
 
-  protected readonly heroQuery = signal("");
-  protected readonly featuredProducts = signal<Product[]>([]);
-  protected readonly quickCards = signal<QuickCard[]>([]);
-  protected readonly BRAND_ICONS = BRAND_ICONS;
+  protected readonly deals = signal<Product[]>([]);
+  protected readonly newest = signal<Product[]>([]);
+  protected readonly budget = signal<Product[]>([]);
+  protected readonly categoryTiles = signal<{ id: number; name: string; image: string }[]>([]);
+  protected readonly failed = signal(false);
+  protected readonly loading = signal(true);
+
+  protected readonly slideIndex = signal(0);
+  private slideImages = signal<string[]>([]);
+  protected readonly slides = computed<Slide[]>(() => {
+    const img = this.slideImages();
+    return [
+      { eyebrow: "Limited-time offers", title: "Big savings on everyday essentials", text: "Hand-picked deals from trusted sellers, with free delivery on larger baskets.", cta: "Shop deals", link: "/shop", query: { onSale: true }, tone: "teal", image: img[0] },
+      { eyebrow: "Just landed", title: "New arrivals, every week", text: "Be the first to see the latest products added by our sellers.", cta: "See what's new", link: "/shop", tone: "amber", image: img[1] },
+      { eyebrow: "For sellers", title: "Sell on Best4U and reach more customers", text: "List your products, manage orders and get paid securely from one seller centre.", cta: "Start selling", link: "/sell", tone: "plum", image: img[2] },
+    ];
+  });
+  private timer?: ReturnType<typeof setInterval>;
+  protected readonly paused = signal(false);
+
+  protected readonly trust = [
+    { icon: "truck", title: "Reliable delivery", text: "Seller-managed shipping with clear delivery estimates" },
+    { icon: "shield", title: "Secure payments", text: "Pay safely with Razorpay: UPI, cards and netbanking" },
+    { icon: "refresh", title: "Easy returns", text: "Hassle-free returns on eligible items" },
+    { icon: "tag", title: "Honest prices", text: "Tax and delivery shown before you pay" },
+  ];
+
+  protected iconFor(id: string): string {
+    return BRAND_ICON[id] ?? "grid";
+  }
+
+  protected readonly utilityBrands = computed(() =>
+    this.registry.brands.filter((b) => b.umbrella !== "shopping" && b.status === "active"),
+  );
 
   ngOnInit(): void {
-    this.http
-      .get<
-        ApiResponse<Page<Product>>
-      >(`${environment.apiBaseUrl}/products?size=4&sort=createdAt,desc`)
-      .subscribe((res) => this.featuredProducts.set(res.data.content));
-
-    if (this.authService.isAuthenticated()) {
-      this.buildQuickCards();
-    }
+    this.load();
+    this.timer = setInterval(() => {
+      if (!this.paused()) this.next();
+    }, 6500);
   }
 
-  private buildQuickCards(): void {
-    const cards: QuickCard[] = [];
-    const count = this.cartService.itemCount();
-    if (count > 0) {
-      cards.push({
-        label: "Cart",
-        value: `${count} item${count > 1 ? "s" : ""}`,
-        sub: "Ready to checkout →",
-        route: "/shop/cart",
-      });
-    }
-    this.quickCards.set(cards);
+  ngOnDestroy(): void {
+    clearInterval(this.timer);
+  }
 
-    this.http
-      .get<ApiResponse<Page<Order>>>(`${environment.apiBaseUrl}/orders?size=1`)
-      .subscribe((res) => {
-        const latest = res.data.content[0];
-        if (latest) {
-          this.quickCards.update((c) => [
-            ...c,
-            {
-              label: "Last order",
-              value: `#${latest.id}`,
-              sub: this.statusLabel(latest.status),
-              route: "/shop/orders",
+  protected load(): void {
+    this.failed.set(false);
+    this.loading.set(true);
+    const get = (q: string, set: (p: Product[]) => void) =>
+      this.http.get<ApiResponse<Page<Product>>>(`/products?${q}`).subscribe({
+        next: (res) => {
+          set(res.data.content);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
+      });
+    get("size=8&onSale=true&sort=createdAt,desc", (p) => this.deals.set(p));
+    get("size=8&sort=createdAt,desc", (p) => {
+      this.newest.set(p);
+      this.slideImages.set(p.slice(0, 3).map((x) => this.images.resolveFirst(x.imageUrls, "")));
+    });
+    get("size=8&maxPrice=500&inStock=true&sort=price,asc", (p) => this.budget.set(p));
+    this.loadCategoryTiles();
+  }
+
+  private loadCategoryTiles(): void {
+    this.http.get<ApiResponse<Category[]>>(`/categories`).subscribe({
+      next: (res) => {
+        res.data.forEach((c) =>
+          this.http.get<ApiResponse<Page<Product>>>(`/products?categoryId=${c.id}&size=1&sort=createdAt,desc`).subscribe({
+            next: (r) => {
+              const product = r.data.content[0];
+              if (!product) return;
+              this.categoryTiles.update((tiles) =>
+                [...tiles, { id: c.id, name: c.name, image: this.images.resolveFirst(product.imageUrls, "/placeholder-product.svg") }].sort((a, b) => a.id - b.id),
+              );
             },
-          ]);
-        }
-      });
+            error: () => {},
+          }),
+        );
+      },
+      error: () => {},
+    });
   }
 
-  protected heroSearch(): void {
-    const q = this.heroQuery().trim();
-    if (!q) return;
-    this.router.navigate(["/shop"], { queryParams: { search: q } });
+  protected go(i: number): void {
+    this.slideIndex.set((i + this.slides().length) % this.slides().length);
+  }
+  protected next(): void {
+    this.go(this.slideIndex() + 1);
+  }
+  protected prev(): void {
+    this.go(this.slideIndex() - 1);
   }
 
-  protected onHeroKey(event: KeyboardEvent): void {
-    if (event.key === "Enter") this.heroSearch();
-  }
-
-  protected imageFor(product: Product): string {
-    return this.imageService.resolveFirst(
-      product.imageUrls,
-      "https://placehold.co/300x300/f4f6f5/9ab0ac?text=No+Image",
-    );
-  }
-
-  protected stars(rating: number): string {
-    return "★".repeat(Math.round(rating)) + "☆".repeat(5 - Math.round(rating));
-  }
-
-  private statusLabel(status: string): string {
-    const m: Record<string, string> = {
-      PAID: "Confirmed",
-      SHIPPED: "On its way",
-      DELIVERED: "Delivered",
-      PENDING: "Pending",
-      FAILED: "Failed",
-      CANCELLED: "Cancelled",
-    };
-    return m[status] ?? status;
+  protected add(product: Product): void {
+    this.quickAdd.add(product);
   }
 }

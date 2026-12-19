@@ -31,9 +31,13 @@ public class ProductController {
     public Best4UResponse<Page<ProductResponse>> list(
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) java.math.BigDecimal minPrice,
+            @RequestParam(required = false) java.math.BigDecimal maxPrice,
+            @RequestParam(required = false) Boolean inStock,
+            @RequestParam(required = false) Boolean onSale,
             @PageableDefault(size = 20) Pageable pageable
     ) {
-        return Best4UResponse.ok(productService.listAll(categoryId, search, pageable));
+        return Best4UResponse.ok(productService.listAll(categoryId, search, minPrice, maxPrice, inStock, onSale, pageable));
     }
 
     @GetMapping("/{id}")

@@ -1,16 +1,26 @@
 <div class="product-detail-page">
-  <a class="product-detail-page__back" routerLink="/shop"
-    >&larr; Back to products</a
-  >
-
   @if (loading()) {
   <app-skeleton variant="card" />
   } @else if (product(); as p) {
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><app-icon name="chevron-right" [size]="14" />
+    <a routerLink="/shop">Shop</a><app-icon name="chevron-right" [size]="14" />
+    <span aria-current="page">{{ p.name }}</span>
+  </nav>
 
   <div class="product-layout">
     <!-- LEFT — Image gallery -->
     <div class="product-gallery">
-      <div class="product-gallery__main">
+      <div
+        class="product-gallery__main"
+        tabindex="0"
+        role="group"
+        aria-label="Product images. Use the left and right arrow keys to browse."
+        (keydown.arrowLeft)="prevImage()"
+        (keydown.arrowRight)="nextImage()"
+        (touchstart)="swipeStart($event)"
+        (touchend)="swipeEnd($event)"
+      >
         @if (galleryImages().length > 1) {
         <button
           class="product-gallery__arrow product-gallery__arrow--prev"
@@ -21,11 +31,17 @@
           &#8249;
         </button>
         }
+        @for (img of galleryImages(); track img; let i = $index) {
         <img
           class="product-gallery__active"
-          [src]="activeImage()"
-          [alt]="p.name"
+          [class.is-active]="i === activeIndex()"
+          [src]="img"
+          [alt]="p.name + ' image ' + (i + 1)"
+          [attr.aria-hidden]="i === activeIndex() ? null : true"
+          [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+          decoding="async"
         />
+        }
         @if (galleryImages().length > 1) {
         <button
           class="product-gallery__arrow product-gallery__arrow--next"
@@ -47,7 +63,7 @@
           type="button"
           (click)="selectImage(i)"
         >
-          <img [src]="img" [alt]="p.name + ' image ' + (i + 1)" />
+          <img loading="lazy" decoding="async" [src]="img" [alt]="p.name + ' image ' + (i + 1)" />
         </button>
         }
       </div>
@@ -66,14 +82,45 @@
       </div>
 
       <h1 class="product-info__name">{{ p.name }}</h1>
+      <div class="product-info__rating">
+        @if (p.reviewCount > 0) {
+        <app-stars [value]="p.averageRating" [count]="p.reviewCount" />
+        } @else {
+        <span class="badge badge--muted">New · no reviews yet</span>
+        }
+      </div>
 
       <!-- Price block -->
       <div class="product-info__price-block">
-        <span class="product-info__price"
-          >₹{{ p.price | number: '1.0-0' }}</span
-        >
-        <span class="product-info__price-note">Inclusive of all taxes</span>
+        <span class="product-info__price">{{ currentPrice() | inr }}</span>
+        @if (currentListPrice() > currentPrice()) {
+        <span class="pd-was">{{ currentListPrice() | inr }}</span>
+        }
+        @if (p.discountPercent > 0) {
+        <span class="sale-badge">{{ p.discountPercent }}% off</span>
+        } @if (p.taxPercent > 0) {
+        <span class="product-info__price-note">+ {{ p.taxPercent }}% tax</span>
+        }
       </div>
+
+      @if (p.variants.length > 0) {
+      <div class="variant-picker">
+        <div class="variant-picker__label">Choose an option</div>
+        <div class="variant-picker__options">
+          @for (v of p.variants; track v.id) {
+          <button
+            class="variant-picker__chip"
+            [class.variant-picker__chip--active]="v.id === selectedVariantId()"
+            type="button"
+            [disabled]="!v.inStock"
+            (click)="selectVariant(v.id)"
+          >
+            {{ v.name }}
+          </button>
+          }
+        </div>
+      </div>
+      }
 
       <!-- EMI teaser -->
       @if (emiOptions().length > 0) {
@@ -83,7 +130,7 @@
           type="button"
           (click)="emiOpen.update(v => !v)"
         >
-          or ₹{{ emiOptions()[0].emi | number: '1.0-0' }}/mo for 3 months
+          or {{ emiOptions()[0].emi | inr }}/mo for 3 months
           <span>{{ emiOpen() ? '▲' : '▼' }}</span>
         </button>
         @if (emiOpen()) {
@@ -104,8 +151,8 @@
               @for (opt of emiOptions(); track opt.months) {
               <tr>
                 <td>{{ opt.months }} months</td>
-                <td>₹{{ opt.emi | number: '1.0-0' }}/mo</td>
-                <td>₹{{ opt.emi * opt.months | number: '1.0-0' }}</td>
+                <td>{{ opt.emi | inr }}/mo</td>
+                <td>{{ opt.emi * opt.months | inr }}</td>
               </tr>
               }
             </tbody>
@@ -131,7 +178,11 @@
       }
 
       <!-- Add to cart -->
-      @if (p.inStock) {
+      @if (roles.isPortalUser()) {
+      <p class="product-info__portal-note">
+        Admin and seller accounts cannot purchase. Sign in with a shopper account to buy.
+      </p>
+      } @else if (currentStock() > 0) {
       <div class="product-info__purchase">
         <div class="product-info__qty-wrap">
           <label for="qty">Qty</label>
@@ -140,7 +191,7 @@
             type="number"
             class="product-info__qty"
             min="1"
-            [max]="p.stockQuantity"
+            [max]="currentStock()"
             [value]="quantity()"
             (input)="onQuantityInput($any($event.target).value)"
           />
@@ -170,14 +221,15 @@
         <span class="product-info__trust-item">📦 Seller-managed delivery</span>
         <span class="product-info__trust-item">↩️ Hassle-free returns</span>
       </div>
+    </div>
+  </div>
 
-      <!-- Reviews section -->
+  <section class="pd-section">
+    <h2>Ratings &amp; reviews</h2>
       <div class="product-reviews">
         @if (rating(); as r) {
         <div class="product-reviews__summary">
-          <span class="product-reviews__stars"
-            >{{ starsFor(r.averageRating) }}</span
-          >
+          <app-stars [value]="r.averageRating" />
           <span class="product-reviews__avg"
             >{{ r.averageRating | number: '1.1-1' }}</span
           >
@@ -239,13 +291,18 @@
         }
       </div>
 
-      <!-- Related products -->
-      <div class="product-related">
-        <h3>You might also like</h3>
-        <!-- loaded lazily - component expansion below -->
-      </div>
+  </section>
+
+  @if (related().length > 0) {
+  <section class="pd-section">
+    <h2>You might also like</h2>
+    <div class="product-grid pd-related">
+      @for (rp of related(); track rp.id; let i = $index) {
+      <app-product-card [product]="rp" [index]="i" (add)="addRelated($event)" />
+      }
     </div>
-  </div>
+  </section>
+  }
 
   } @else {
   <p class="shop-empty">Product not found.</p>

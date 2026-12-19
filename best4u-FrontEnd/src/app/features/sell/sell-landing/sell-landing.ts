@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { ApiService } from "../../../core/services/api.service";
 import { Router, RouterLink } from "@angular/router";
-import { environment } from "../../../../environments/environment";
 import { ApiResponse } from "../../../core/models/api-response.model";
 import { AuthService } from "../../../core/auth/auth.service";
 import { AuthModalService } from "../../../core/auth/auth-modal.service";
@@ -24,7 +23,7 @@ type Step =
   styleUrl: "./sell-landing.scss",
 })
 export class SellLanding implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiService);
   private readonly router = inject(Router);
   protected readonly authService = inject(AuthService);
   private readonly authModalService = inject(AuthModalService);
@@ -49,7 +48,7 @@ export class SellLanding implements OnInit {
 
   ngOnInit(): void {
     this.http
-      .get<ApiResponse<Category[]>>(`${environment.apiBaseUrl}/categories`)
+      .get<ApiResponse<Category[]>>(`/categories`)
       .subscribe((res) => this.categories.set(res.data));
 
     const status = this.authService.currentUser()?.sellerStatus;
@@ -143,7 +142,7 @@ export class SellLanding implements OnInit {
     this.http
       .post<
         ApiResponse<void>
-      >(`${environment.apiBaseUrl}/auth/apply-seller`, payload)
+      >(`/auth/apply-seller`, payload)
       .subscribe({
         next: () => {
           this.submitting.set(false);

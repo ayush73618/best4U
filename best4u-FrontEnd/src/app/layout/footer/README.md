@@ -1,4 +1,3 @@
 # layout/footer
 
-Replaces React's `Footer.js`. Simple, mostly static — low priority relative
-to header/sidebar.
+Site footer. It shares the 1320px page column with the header and content, centres the legal line, and keeps the Pixabay photo credit for the demo product images.

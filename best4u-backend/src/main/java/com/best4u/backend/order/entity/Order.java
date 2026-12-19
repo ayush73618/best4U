@@ -1,6 +1,8 @@
 // entity/Order.java
 package com.best4u.backend.order.entity;
 
+import java.math.BigDecimal;
+
 import com.best4u.backend.common.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,7 +19,7 @@ import lombok.Setter;
 // silently depending on the dialect's quoting behavior - easiest to
 // just never collide with the keyword in the first place.
 @Entity
-@Table(name = "customer_order")
+@Table(name = "customer_order", indexes = {@jakarta.persistence.Index(columnList = "userId"), @jakarta.persistence.Index(columnList = "razorpayOrderId"), @jakarta.persistence.Index(columnList = "status")})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,11 +29,21 @@ public class Order extends BaseEntity {
     private Long userId;
 
     @Column(nullable = false)
-    private Double totalAmount;
+    private BigDecimal totalAmount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING;
+
+    // Snapshots taken at checkout. Null on orders placed before delivery
+    // charges existed (then totalAmount is simply the items total).
+    private BigDecimal subtotal;
+    private BigDecimal deliveryFee;
+    private BigDecimal discountAmount;
+    private BigDecimal taxAmount;
+    private String couponCode;
+    private Integer etaMinDays;
+    private Integer etaMaxDays;
 
     private String razorpayOrderId;
     private String razorpayPaymentId;

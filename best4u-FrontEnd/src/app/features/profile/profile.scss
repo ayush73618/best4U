@@ -3,11 +3,12 @@
 @use "assets/styles/spacing" as *;
 
 .profile-page {
-  max-width: 560px;
+  max-width: 960px;
   margin: 0 auto;
   padding: $space-6 $space-4;
 
   &__title {
+    text-align: center;
     font-size: $font-size-xl;
     margin-bottom: $space-5;
   }
@@ -18,6 +19,12 @@
   border: 1px solid $color-border;
   border-radius: $radius-md;
   overflow: hidden;
+  @media (min-width: 800px) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    > .profile-card__section { border-bottom: none; }
+    > .profile-card__section + .profile-card__section { border-left: 1px solid $color-border; }
+  }
 
   &__section {
     padding: $space-5;
@@ -103,15 +110,15 @@
     border-radius: $radius-sm;
 
     &--APPROVED {
-      background: #e8f5e9;
+      background: var(--b4u-surface);
       color: #2e7d32;
     }
     &--PENDING {
-      background: #fff4e5;
+      background: color-mix(in srgb, #a15c00 14%, var(--b4u-surface-raised));
       color: #a15c00;
     }
     &--REJECTED {
-      background: #fdecea;
+      background: color-mix(in srgb, #b3261e 14%, var(--b4u-surface-raised));
       color: #b3261e;
     }
     &--NONE {

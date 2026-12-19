@@ -1,7 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
+import { ApiService } from '../../../core/services/api.service';
 import { ApiResponse } from '../../../core/models/api-response.model';
 
 interface TripNote {
@@ -33,9 +32,9 @@ export class TripNotes implements OnInit {
   protected readonly draftBody = signal('');
   protected readonly errorMessage = signal<string | null>(null);
 
-  constructor(private route: ActivatedRoute, private http: HttpClient) {
+  constructor(private route: ActivatedRoute, private http: ApiService) {
     this.tripId  = Number(this.route.parent?.snapshot.paramMap.get('tripId'));
-    this.baseUrl = `${environment.apiBaseUrl}/travel/trips/${this.tripId}/notes`;
+    this.baseUrl = `/travel/trips/${this.tripId}/notes`;
   }
 
   ngOnInit(): void {

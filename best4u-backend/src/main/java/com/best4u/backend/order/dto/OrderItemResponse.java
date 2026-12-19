@@ -1,5 +1,7 @@
 package com.best4u.backend.order.dto;
 
+import java.math.BigDecimal;
+
 import lombok.Builder;
 import lombok.Value;
 
@@ -7,8 +9,9 @@ import lombok.Value;
 @Builder
 public class OrderItemResponse {
     Long productId;
+    String variantName;
     Integer quantity;
-    Double priceAtPurchase;
+    BigDecimal priceAtPurchase;
     String productName;
     String imageUrl;
 }
