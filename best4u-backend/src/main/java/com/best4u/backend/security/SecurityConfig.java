@@ -73,6 +73,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/categories/**").permitAll() // browsing categories shouldn't require login
                 .requestMatchers("/docs/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/categories/**").hasRole("ADMIN") // the catalogue structure is an admin decision
                 .requestMatchers("/admin/**").hasRole("ADMIN") // stateless file processing, nothing stored per-user
                 .requestMatchers(HttpMethod.PATCH, "/products/**").hasRole("SELLER")
                 .requestMatchers("/seller/**").hasRole("SELLER")

@@ -1,7 +1,7 @@
 # Usage: copy .env.example to .env, fill it in, then `docker compose up --build`.
 services:
   db:
-    image: postgres:17
+    image: postgres:16
     environment:
       POSTGRES_DB: best4u
       POSTGRES_USER: ${DB_USERNAME}

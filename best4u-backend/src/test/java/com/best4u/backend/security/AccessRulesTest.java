@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /** Who may call what, against the real filter chain and a real Postgres. Runs when TEST_DB_URL is set. */
 @EnabledIfEnvironmentVariable(named = "TEST_DB_URL", matches = ".+")
@@ -68,6 +69,10 @@ class AccessRulesTest {
     @Test void userCannotListAllOrders() throws Exception { assertEquals(403, call("GET", "/admin/orders", tokenFor("USER"))); }
     @Test void sellerCannotRefund() throws Exception { assertEquals(403, call("POST", "/admin/orders/1/refund", tokenFor("USER", "SELLER"))); }
     @Test void userCannotManageCoupons() throws Exception { assertEquals(403, call("GET", "/coupons/mine", tokenFor("USER"))); }
+    @Test void userCannotCreateCategory() throws Exception { assertEquals(403, call("POST", "/categories", tokenFor("USER"))); }
+    @Test void sellerCannotCreateCategory() throws Exception { assertEquals(403, call("POST", "/categories", tokenFor("USER", "SELLER"))); }
+    @Test void adminMayCreateCategory() throws Exception { assertNotEquals(403, call("POST", "/categories", tokenFor("USER", "ADMIN"))); }
+    @Test void anonymousCanListCategories() throws Exception { assertEquals(200, call("GET", "/categories", null)); }
     @Test void adminCanListAllOrders() throws Exception { assertEquals(200, call("GET", "/admin/orders", tokenFor("USER", "ADMIN"))); }
     @Test void unsignedWebhookIsRejected() throws Exception { assertEquals(401, call("POST", "/payments/webhook", null)); }
 }

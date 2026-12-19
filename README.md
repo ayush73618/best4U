@@ -64,7 +64,7 @@ The backend is one deployable application, organised into modules (user, product
 - Git
 - Node.js compatible with Angular 22, and npm
 - JDK 25 and Maven 3.9+ (`start-best4u-backend-jdk25.bat` checks this)
-- PostgreSQL 14+ (16 recommended)
+- PostgreSQL 16 (the same version is used by Docker Compose and CI)
 
 ## Database setup
 
