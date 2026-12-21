@@ -50,6 +50,16 @@
     </div>
     }
 
+    @if (o.shippingAddress; as a) {
+    <div class="order-detail__panel order-detail__address">
+      <h2 class="order-detail__address-title">Delivering to</h2>
+      <strong>{{ a.fullName }}</strong>
+      <span>{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}</span>
+      <span>{{ a.city }}, {{ a.state }} {{ a.pincode }}</span>
+      <span>Mobile: {{ a.phone }}</span>
+    </div>
+    }
+
     <div class="order-detail__items">
       @for (item of o.items; track item.productId) {
       <div class="order-detail__item">

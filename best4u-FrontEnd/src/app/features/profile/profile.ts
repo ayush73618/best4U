@@ -5,12 +5,13 @@ import { ApiResponse } from "../../core/models/api-response.model";
 import { AuthService } from "../../core/auth/auth.service";
 import { RoleService } from "../../core/auth/role.service";
 import { ToastService } from "../../core/services/toast.service";
+import { AddressBook } from '../../shared/components/address-book/address-book';
 import { ProfileResponse } from "../../core/models/user.model";
 
 @Component({
   selector: "app-profile",
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AddressBook],
   templateUrl: "./profile.html",
   styleUrl: "./profile.scss",
 })

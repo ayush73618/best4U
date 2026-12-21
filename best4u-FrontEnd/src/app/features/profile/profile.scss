@@ -177,3 +177,13 @@
     }
   }
 }
+
+.profile-addresses {
+  margin-top: $space-5;
+  background: $color-surface-raised;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $space-5;
+  h2 { margin-top: 0; }
+  &__hint { margin: 0 0 $space-4; color: $color-ink-muted; }
+}

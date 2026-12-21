@@ -23,6 +23,8 @@ public class OrderResponse {
     // Estimated delivery window saved at checkout; null if none was set.
     Integer etaMinDays;
     Integer etaMaxDays;
+    // Null on orders placed before delivery addresses were collected.
+    ShippingAddress shippingAddress;
     List<OrderItemResponse> items;
     Instant createdAt;
 }

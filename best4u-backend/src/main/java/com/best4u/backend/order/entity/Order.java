@@ -45,6 +45,15 @@ public class Order extends BaseEntity {
     private Integer etaMinDays;
     private Integer etaMaxDays;
 
+    // Where this order ships to - a copy taken at checkout (null on older orders).
+    private String shipName;
+    private String shipPhone;
+    private String shipLine1;
+    private String shipLine2;
+    private String shipCity;
+    private String shipState;
+    private String shipPincode;
+
     private String razorpayOrderId;
     private String razorpayPaymentId;
 }

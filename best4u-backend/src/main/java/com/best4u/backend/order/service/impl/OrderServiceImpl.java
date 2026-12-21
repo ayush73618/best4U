@@ -49,6 +49,7 @@ public class OrderServiceImpl implements OrderService {
     private final ProductVariantRepository variantRepository;
     private final CouponRepository couponRepository;
     private final SellerOrderNotifier sellerNotifier;
+    private final com.best4u.backend.address.service.AddressService addressService;
 
     public OrderServiceImpl(CartRepository cartRepository, ProductRepository productRepository,
                              OrderRepository orderRepository, OrderItemRepository orderItemRepository,
@@ -56,7 +57,9 @@ public class OrderServiceImpl implements OrderService {
                              OrderPricingService orderPricingService,
                              ProductVariantRepository variantRepository,
                              CouponRepository couponRepository,
-                             SellerOrderNotifier sellerNotifier) {
+                             SellerOrderNotifier sellerNotifier,
+                             com.best4u.backend.address.service.AddressService addressService) {
+        this.addressService = addressService;
         this.sellerNotifier = sellerNotifier;
         this.orderPricingService = orderPricingService;
         this.variantRepository = variantRepository;
@@ -71,8 +74,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public CheckoutResponse checkout(String couponCode) {
+    public CheckoutResponse checkout(String couponCode, Long addressId) {
         Long userId = AuthUtil.currentUserId();
+        // Validated up front: no address, no order (and nothing is reserved).
+        var shipTo = addressService.snapshotFor(userId, addressId);
         List<CartItem> cartItems = cartRepository.findByUserId(userId);
 
         // A retry (refresh, cancelled payment) must not leave a second
@@ -94,6 +99,13 @@ public class OrderServiceImpl implements OrderService {
         order.setUserId(userId);
         order.setStatus(OrderStatus.PENDING);
         order.setTotalAmount(BigDecimal.ZERO);
+        order.setShipName(shipTo.getFullName());
+        order.setShipPhone(shipTo.getPhone());
+        order.setShipLine1(shipTo.getLine1());
+        order.setShipLine2(shipTo.getLine2());
+        order.setShipCity(shipTo.getCity());
+        order.setShipState(shipTo.getState());
+        order.setShipPincode(shipTo.getPincode());
         order = orderRepository.save(order);
 
         List<OrderItem> orderItems = new ArrayList<>();
@@ -158,7 +170,12 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private void cancelAndRestock(List<Order> orders) {
-        for (Order order : orders) {
+        for (Order candidate : orders) {
+            // Re-read with a row lock: another instance, or the shopper paying right now, may have
+            // changed this order since the list was loaded. Only a still-PENDING order is cancelled,
+            // and its stock is returned exactly once.
+            Order order = orderRepository.findByIdForUpdate(candidate.getId()).orElse(null);
+            if (order == null || order.getStatus() != OrderStatus.PENDING) continue;
             for (OrderItem item : orderItemRepository.findByOrderId(order.getId())) {
                 if (item.getVariantId() != null) {
                     variantRepository.incrementStock(item.getVariantId(), item.getQuantity());

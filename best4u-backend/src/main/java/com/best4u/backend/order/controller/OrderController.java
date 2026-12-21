@@ -25,7 +25,8 @@ public class OrderController {
 
     @PostMapping("/checkout")
     public Best4UResponse<CheckoutResponse> checkout(@RequestBody(required = false) CheckoutRequest request) {
-        return Best4UResponse.ok(orderService.checkout(request == null ? null : request.getCouponCode()));
+        return Best4UResponse.ok(orderService.checkout(request == null ? null : request.getCouponCode(),
+                request == null ? null : request.getAddressId()));
     }
 
     @PostMapping("/verify-payment")

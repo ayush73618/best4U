@@ -8,11 +8,16 @@
 </header>
 
 <div class="co-layout">
+  <div class="co-left">
+  <section class="co-addr surface-card" aria-label="Delivery address">
+    <h2>Delivery address</h2>
+    <app-address-book [selectable]="true" (selected)="addressId.set($event)" />
+  </section>
   <section class="co-main surface-card" aria-live="polite">
     @switch (status()) { @case ('ready') {
     <h2>Ready to pay?</h2>
     <p>We'll reserve your items and open the secure Razorpay payment window.</p>
-    <button class="btn btn--cta btn--lg" type="button" (click)="startCheckout()">Pay securely</button>
+    <button class="btn btn--cta btn--lg" type="button" [disabled]="addressId() === null" (click)="startCheckout()">Pay securely</button>
     <p class="co-note">Payments are processed by Razorpay. Best4U never sees your card details.</p>
     } @case ('soldOut') {
     <p>
@@ -30,6 +35,7 @@
     <button class="btn btn--brand" type="button" (click)="retry()">Try again</button>
     } }
   </section>
+  </div>
 
   <aside class="co-summary surface-card" aria-label="Order summary">
     <h2>Order summary</h2>

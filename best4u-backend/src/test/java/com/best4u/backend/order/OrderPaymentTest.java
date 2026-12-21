@@ -40,7 +40,7 @@ class OrderPaymentTest {
     final OrderServiceImpl service = new OrderServiceImpl(carts, products, orders, items, razorpay,
             mock(NotificationService.class), mock(OrderPricingService.class),
             mock(ProductVariantRepository.class), coupons,
-            sellerNotifier);
+            sellerNotifier, mock(com.best4u.backend.address.service.AddressService.class));
 
     Order order;
     MockedStatic<AuthUtil> auth;

@@ -142,6 +142,7 @@ export interface Order {
   etaMaxDays: number | null;
   items: OrderItem[];
   createdAt: string;
+  shippingAddress?: ShippingAddress | null;
 }
 
 export interface Review {
@@ -164,4 +165,30 @@ export interface Page<T> {
   totalPages: number;
   number: number;
   size: number;
+}
+
+/** A delivery address saved to the signed-in user's account. */
+export interface Address {
+  id: number;
+  fullName: string;
+  phone: string;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  pincode: string;
+  isDefault: boolean;
+}
+
+export type AddressInput = Omit<Address, 'id' | 'isDefault'>;
+
+/** The address copied onto an order when it was placed (null on older orders). */
+export interface ShippingAddress {
+  fullName: string;
+  phone: string;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  pincode: string;
 }

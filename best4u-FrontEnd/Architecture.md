@@ -1,196 +1,97 @@
-# Architecture
+# Frontend Architecture
 
 ## Purpose
 
-Best4U Frontend is a modular Angular application that groups product features by domain instead of by technical concern alone. Each area of the app is designed to be independently loadable, easy to extend, and consistent with the rest of the platform.
+Best4U Frontend groups the product by domain (shop, seller portal, admin console, tools) instead of by technical type. Each area is lazy-loaded, self-contained and built from the same design system. The backend side is described in [../BEST4U_ARCHITECTURE.md](../BEST4U_ARCHITECTURE.md).
 
 ## Core stack
 
-- Angular 22
-- Standalone components
-- Angular Material
-- Router-based lazy loading
-- HttpClient + interceptors
-- Signals for local component state
-- SCSS token-driven styling
+Angular 22, standalone components, signals, zoneless change detection, router-based lazy loading, `HttpClient` with interceptors, Angular Material for form-heavy tool screens, SCSS driven by CSS custom properties.
 
-## High-level structure
+## Structure
 
 ```text
-src/
-├── app/
-│   ├── core/
-│   │   ├── auth/
-│   │   ├── guards/
-│   │   ├── interceptors/
-│   │   ├── models/
-│   │   └── services/
-│   ├── features/
-│   │   ├── auth/
-│   │   ├── calculator/
-│   │   ├── code/
-│   │   ├── docs/
-│   │   ├── home/
-│   │   ├── money/
-│   │   ├── tools/
-│   │   ├── travel/
-│   │   └── work/
-│   ├── layout/
-│   ├── platform/
-│   ├── shared/
-│   ├── app.config.ts
-│   ├── app.routes.ts
-│   ├── app.ts
-│   └── app.html
-│
-├── assets/
-│   └── styles/
-├── environments/
-├── main.ts
-├── styles.scss
-└── index.html
+src/app/
+├── core/       auth/ guards/ interceptors/ models/ services/
+├── layout/     header/ footer/ category-bar/
+├── shared/     components/ directives/ pipes/
+└── features/   home shop seller admin sell profile money work docs code travel tools calculator auth
+src/assets/styles/   _design.scss and partials
 ```
 
-## Architectural principles
+## Principles
 
-### 1. Feature-first organization
+1. **Feature-first.** `features/<area>` owns its pages and a `*.routes.ts`. The root `app.routes.ts` only wires areas together with `loadChildren` / `loadComponent`.
+2. **Cross-cutting code lives in `core`.** Auth state, guards, interceptors, API access, cart, notifications, theming.
+3. **Reusable UI lives in `shared`.** Icons, stars, product card, portal shell, dashboard tiles, tab shell, auth modal, toasts, skeletons.
+4. **One design system.** Tokens and utility classes in `_design.scss`; components consume the CSS variables so light and dark themes work everywhere.
+5. **The server is the source of truth for money.** The cart summary and totals come from `GET /cart/summary`; the UI formats them with the `inr` pipe and never recomputes prices.
 
-The app is structured around the product domains users care about, not around framework internals. Examples:
+## Roles and portals
 
-- `features/money` for financial calculators
-- `features/docs` for PDF and image utilities
-- `features/code` for code helper tools
-- `features/travel` for trip planning
+```text
+RoleService
+  isAdmin / isSeller / isPortalUser / homePath ('/admin' | '/seller' | '/')
 
-This helps each feature remain self-contained and easier to reason about.
-
-### 2. Lazy loading through routes
-
-The root router in `src/app/app.routes.ts` delegates routing to feature route files. Each area exposes its own `*.routes.ts` file, which keeps the app shell lightweight and improves scale.
-
-Examples:
-
-- `src/app/features/money/money.routes.ts`
-- `src/app/features/docs/docs.routes.ts`
-- `src/app/features/travel/travel.routes.ts`
-- `src/app/features/code/code.routes.ts`
-
-### 3. Shared app concerns live in `core`
-
-`core` is reserved for reusable app-level concerns such as:
-
-- auth behavior and guards
-- HTTP interceptors
-- shared models
-- reusable domain services
-- centralized application config
-
-This keeps feature components from owning cross-cutting logic.
-
-### 4. Reusable UI lives in `shared`
-
-`shared` is intended for reusable building blocks that are not tied to a business domain, including:
-
-- common components
-- directives
-- pipes
-- utilities
-- small helper logic
-
-### 5. Styling is token-driven and shared
-
-The SCSS partials under `src/assets/styles` provide a common design system layer for:
-
-- colors
-- typography
-- spacing
-- shared layout tokens
-
-This reduces repeated values and helps the app keep a consistent visual language.
-
-## Routing flow
-
-The root app bootstraps in `main.ts` and configures providers in `app.config.ts`.
-
-From there:
-
-1. `app.routes.ts` decides which top-level feature area loads.
-2. Each feature defines its own nested routes.
-3. Feature modules load their components lazily.
-
-Example:
-
-```ts
-{
-  path: 'money',
-  loadChildren: () => import('./features/money/money.routes').then((m) => m.MONEY_ROUTES),
-}
+Guards
+  authGuard     must be signed in (opens the sign-in dialog otherwise)
+  adminGuard    ROLE_ADMIN
+  sellerGuard   sellerStatus === 'APPROVED'
+  shopperGuard  portal users are redirected to their portal (cart, checkout, orders)
 ```
 
-This pattern allows growth without centralizing everything in one giant route file.
+- **Storefront header** (shoppers and guests): logo, wide search, theme toggle, orders, cart, bell, account menu, then a category strip.
+- **Portal header** (admins and sellers): logo to the portal home, a label ("Admin console" or "Seller centre"), theme toggle, bell, account menu. No search, no cart, no link back to the storefront.
+- **Portal layout:** `PortalShell` (sticky 232px sidebar + content, horizontal navigation on phones). Each portal starts on a `PortalDashboard` page fed by `/seller/stats` or `/admin/stats`, selected by route data (`kind`).
 
-## State handling
+## Authentication flow
 
-The app currently favors component-local state using Angular signals for most interactive UI logic.
+1. The sign-in dialog (`AuthModal`, driven by `AuthModalService`) posts to `/auth/login` or `/auth/register`.
+2. When 2FA is on, the response asks for a code; the dialog shows the code step and calls `/auth/2fa/verify` (and `/auth/2fa/resend`).
+3. `AuthService` stores the access token and user in `localStorage`; the refresh token is an httpOnly cookie handled by the browser.
+4. `authInterceptor` adds the Bearer token and refreshes it through `/auth/refresh` when it expires.
+5. `errorInterceptor` turns failures into friendly messages and logs out only for real session expiry (not for a wrong password).
+6. After sign-in the user goes to `homePath()` (admin, seller, or back to the page they were on).
 
-Common patterns:
+The dialog is a two-panel layout on desktop (benefits + form). Its login and register parts are `<form>` elements with `autocomplete` attributes (`username`, `current-password`, `new-password`), which lets browsers and password managers save and autofill credentials.
 
-- `signal` for local form values and item lists
-- `computed` for derived values such as totals or display strings
-- `HttpClient` for server-side data retrieval and mutation
+## State
 
-This is intentionally lighter than adding a global state library unless the app genuinely needs cross-feature coordination.
+Signals for local and shared state; no store library.
 
-## Current feature domains
+| State | Owner |
+|---|---|
+| Current user, token | `AuthService` |
+| Roles and portal home | `RoleService` (derived from the user) |
+| Cart items, summary, coupon | `CartService` |
+| Toasts, notifications, theme | `ToastService`, `NotificationService`, `ThemeService` |
 
-### Tools
+## Design system and layout
 
-The tools area is a general-purpose landing space for utility functions and single-purpose calculators.
+- **Tokens:** `--b4u-brand`, `--b4u-cta` (amber), `--b4u-deal`, `--b4u-success`, `--b4u-star`, surface and border colours, radii, shadows, `--b4u-page-max: 1320px`. Dark values live under `html[data-theme=dark]`.
+- **Page width:** header, content and footer share the 1320px container; on very wide monitors (2560px) everything stays centred.
+- **Responsive patterns:** CSS grid with `auto-fill`/`auto-fit` for product and card grids; two-column grids above 900-1000px for checkout, profile, product form, calculators and developer tools; single column below that; sticky summary panels on desktop; horizontal portal navigation on phones.
+- **Accessibility:** visible focus, labelled controls, `role="img"` with a label on star ratings, reduced-motion respected by the carousel and reveal animations, axe audit clean in both themes.
 
-### Money
+## Feature notes
 
-Contains calculators and financial planning UIs. These are grouped by shared card layout patterns and route nesting.
+- **Home:** hero carousel (3 slides, auto-rotate, pauses on hover/focus), trust strip, category tiles, deals rail (`onSale=true`), seller banner (hidden for portal users), new arrivals, "under Rs.500" rail, links to the tools.
+- **Product list:** filters mirror URL query parameters (`categoryId`, `search`, `minPrice`, `maxPrice`, `inStock`, `onSale`, `sort`, `page`); the backend does the filtering.
+- **Product detail:** follows the route parameter so related products reload in place; reviews appear only for delivered purchases; related products are `ProductCard`s.
+- **Cart / checkout:** grouped by seller with delivery progress; checkout shows the order summary and starts Razorpay.
+- **Seller:** listings with status chips, two-column product form with variants and image dropzone, orders received, coupons, delivery settings.
+- **Admin:** dashboard, seller and product review queues (two cards per row on wide screens), orders list with status chips and filters, delivery defaults, coupons.
+- **Tools:** Money (`calc-page` shell), Work, Docs, Code and Travel use `TabShell`; shared partials in `assets/styles` set the container width and wide-screen grids.
 
-### Work
+## Testing and checks
 
-Supports task-oriented productivity tools like habits, notes, todos, and work management flows.
+- Unit tests with Vitest (`npx ng test --watch=false`).
+- Production build must be error-free (`npm run build`).
+- External scripts (not in the repo) drive Playwright: shopper flow, portal behaviour (no Back-to-Best4U link in portals, no seller-apply block for admins, no Roles section on the profile), axe audits and 390px overflow checks.
 
-### Docs
+## Adding something new
 
-Provides document utilities such as PDF merge, split, compress, and image handling.
-
-### Code
-
-Contains developer-centric tools such as JSON formatting, JWT decoding, URL encoding, timestamp conversion, and hash generation.
-
-### Travel
-
-Built around trip planning and management. Travel routes currently include a parent trip shell with nested child screens for:
-
-- itinerary
-- packing
-- budget
-- notes
-
-This nested route pattern is a good example of the app’s modular navigation model.
-
-## Code conventions
-
-- Prefer standalone components.
-- Prefer lazy route loading over eager loading for large feature groups.
-- Keep API URLs centralized through environment config.
-- Put domain-specific logic close to the feature.
-- Reuse shared layout and utility code instead of repeating copy-pasted patterns.
-
-## How to add a new feature
-
-1. Create a feature folder under `src/app/features`.
-2. Add a route file such as `feature.routes.ts`.
-3. Register the route in the root `app.routes.ts`.
-4. Create a feature shell if the module has multiple pages.
-5. Reuse `core` and `shared` for shared concerns.
-6. Keep styles within the feature or in the shared SCSS tokens as appropriate.
-
-## Notes
-
-This app intentionally balances fast feature development with maintainable structure. The architecture is modular enough to scale, while still keeping the codebase approachable for a single frontend team.
+1. New area: feature folder + routes file + `loadChildren` entry in `app.routes.ts`.
+2. New shared widget: add it under `shared/components`, use design tokens only.
+3. New API call: go through `ApiService`; add the type to `core/models`.
+4. Anything that shows money: use the `inr` pipe and take the amount from the server.

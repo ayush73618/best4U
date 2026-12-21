@@ -1,0 +1,76 @@
+@if (loading()) {
+<p class="ab__note">Loading your addresses...</p>
+} @else {
+<ul class="ab__list" [attr.role]="selectable() ? 'radiogroup' : null" aria-label="Saved addresses">
+  @for (a of addresses(); track a.id) {
+  <li class="ab__card" [class.ab__card--on]="selectable() && chosenId() === a.id">
+    @if (selectable()) {
+    <label class="ab__pick">
+      <input type="radio" name="address" [checked]="chosenId() === a.id" (change)="choose(a.id)" />
+      <span class="ab__text">
+        <strong>{{ a.fullName }}</strong>
+        @if (a.isDefault) {<span class="ab__chip">Default</span>}
+        <span>{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}</span>
+        <span>{{ a.city }}, {{ a.state }} {{ a.pincode }}</span>
+        <span class="ab__muted">Mobile: {{ a.phone }}</span>
+      </span>
+    </label>
+    } @else {
+    <div class="ab__text">
+      <strong>{{ a.fullName }}</strong>
+      @if (a.isDefault) {<span class="ab__chip">Default</span>}
+      <span>{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}</span>
+      <span>{{ a.city }}, {{ a.state }} {{ a.pincode }}</span>
+      <span class="ab__muted">Mobile: {{ a.phone }}</span>
+    </div>
+    }
+    <div class="ab__actions">
+      <button type="button" class="ab__link" (click)="openEdit(a)">Edit</button>
+      @if (!a.isDefault) {<button type="button" class="ab__link" (click)="makeDefault(a)">Make default</button>}
+      <button type="button" class="ab__link ab__link--danger" (click)="remove(a)">Delete</button>
+    </div>
+  </li>
+  }
+</ul>
+
+@if (!formOpen()) {
+<button type="button" class="ab__add" (click)="openAdd()">+ Add a new address</button>
+} @else {
+<form class="ab__form" (submit)="$event.preventDefault(); save()" novalidate>
+  <h3>{{ editingId() === null ? 'New address' : 'Edit address' }}</h3>
+  <div class="ab__grid">
+    <label class="ab__field">Full name
+      <input name="name" autocomplete="name" [value]="form().fullName" (input)="set('fullName', $any($event.target).value)" />
+      @if (errors().fullName; as e) {<small class="ab__err">{{ e }}</small>}
+    </label>
+    <label class="ab__field">Mobile number
+      <input name="tel" type="tel" inputmode="numeric" autocomplete="tel" [value]="form().phone" (input)="set('phone', $any($event.target).value)" />
+      @if (errors().phone; as e) {<small class="ab__err">{{ e }}</small>}
+    </label>
+    <label class="ab__field ab__field--wide">House no., building, street
+      <input name="line1" autocomplete="address-line1" [value]="form().line1" (input)="set('line1', $any($event.target).value)" />
+      @if (errors().line1; as e) {<small class="ab__err">{{ e }}</small>}
+    </label>
+    <label class="ab__field ab__field--wide">Area, landmark (optional)
+      <input name="line2" autocomplete="address-line2" [value]="form().line2" (input)="set('line2', $any($event.target).value)" />
+    </label>
+    <label class="ab__field">City
+      <input name="city" autocomplete="address-level2" [value]="form().city" (input)="set('city', $any($event.target).value)" />
+      @if (errors().city; as e) {<small class="ab__err">{{ e }}</small>}
+    </label>
+    <label class="ab__field">State
+      <input name="state" autocomplete="address-level1" [value]="form().state" (input)="set('state', $any($event.target).value)" />
+      @if (errors().state; as e) {<small class="ab__err">{{ e }}</small>}
+    </label>
+    <label class="ab__field">PIN code
+      <input name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" [value]="form().pincode" (input)="set('pincode', $any($event.target).value)" />
+      @if (errors().pincode; as e) {<small class="ab__err">{{ e }}</small>}
+    </label>
+  </div>
+  <div class="ab__form-actions">
+    <button type="submit" class="btn btn--brand" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save address' }}</button>
+    @if (addresses().length > 0) {<button type="button" class="btn" (click)="cancel()">Cancel</button>}
+  </div>
+</form>
+}
+}

@@ -1,0 +1,20 @@
+:host { display: block; }
+.ab__note, .ab__muted { color: var(--b4u-ink-muted, #5b6b6c); }
+.ab__list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.ab__card { border: 1px solid var(--b4u-border, #dde5e5); border-radius: 12px; padding: 0.9rem 1rem; display: grid; gap: 0.6rem; background: var(--b4u-surface, #fff); text-align: left;
+  &--on { border-color: var(--b4u-brand, #0f5257); box-shadow: 0 0 0 2px var(--b4u-brand, #0f5257) inset; } }
+.ab__pick { display: flex; gap: 0.7rem; cursor: pointer; align-items: flex-start; input { margin-top: 0.3rem; } }
+.ab__text { display: grid; gap: 0.15rem; font-size: 0.92rem; }
+.ab__chip { justify-self: start; font-size: 0.7rem; font-weight: 600; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--b4u-surface-sunken, #eef2f2); color: var(--b4u-brand, #0f5257); }
+.ab__actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.ab__link { background: none; border: 0; padding: 0; font: inherit; font-size: 0.85rem; color: var(--b4u-brand, #0f5257); cursor: pointer; text-decoration: underline;
+  &--danger { color: var(--b4u-danger, #b3261e); } }
+.ab__add { background: none; border: 1px dashed var(--b4u-border, #b9c8c8); border-radius: 12px; padding: 0.8rem 1rem; width: 100%; font: inherit; color: var(--b4u-brand, #0f5257); cursor: pointer; }
+.ab__form { border: 1px solid var(--b4u-border, #dde5e5); border-radius: 12px; padding: 1rem 1.25rem; text-align: left; h3 { margin: 0 0 0.75rem; font-size: 1rem; } }
+.ab__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1rem; }
+.ab__field { display: grid; gap: 0.25rem; font-size: 0.85rem; font-weight: 600;
+  input { font: inherit; font-weight: 400; padding: 0.55rem 0.7rem; border: 1px solid var(--b4u-border, #b9c8c8); border-radius: 8px; background: var(--b4u-surface, #fff); color: inherit; }
+  &--wide { grid-column: 1 / -1; } }
+.ab__err { color: var(--b4u-danger, #b3261e); font-weight: 400; }
+.ab__form-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
+@media (max-width: 560px) { .ab__grid { grid-template-columns: 1fr; } }

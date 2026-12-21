@@ -1,6 +1,7 @@
 package com.best4u.backend.docs.image.service.impl;
 
 import com.best4u.backend.common.ApiException;
+import com.best4u.backend.docs.DocsLimits;
 import com.best4u.backend.docs.image.service.ImageToolsService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,12 @@ import java.util.Iterator;
 @Service
 public class ImageToolsServiceImpl implements ImageToolsService {
 
+    private final DocsLimits limits;
+
+    public ImageToolsServiceImpl(DocsLimits limits) {
+        this.limits = limits;
+    }
+
     @Override
     public byte[] processImage(MultipartFile file, String targetFormat, int quality, Integer maxWidth) throws IOException {
         if (file == null || file.isEmpty()) {
@@ -29,7 +36,46 @@ public class ImageToolsServiceImpl implements ImageToolsService {
         if (contentType == null || !contentType.startsWith("image/")) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "\"" + file.getOriginalFilename() + "\" isn't an image file.");
         }
+        // Reject bad settings before touching the image.
+        if (!"jpg".equalsIgnoreCase(targetFormat) && !"jpeg".equalsIgnoreCase(targetFormat) && !"png".equalsIgnoreCase(targetFormat)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Choose JPG or PNG as the output format.");
+        }
+        if (quality < 1 || quality > 100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Quality must be between 1 and 100.");
+        }
+        if (maxWidth != null && (maxWidth < DocsLimits.MIN_RESIZE_WIDTH || maxWidth > DocsLimits.MAX_RESIZE_WIDTH)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Width must be between " + DocsLimits.MIN_RESIZE_WIDTH + " and " + DocsLimits.MAX_RESIZE_WIDTH + " pixels.");
+        }
+        // Read only the image header to learn its size; decoding a huge image is what must be avoided.
+        checkDeclaredSize(file);
 
+        return limits.run(() -> {
+            try {
+                return convert(file, targetFormat, quality, maxWidth);
+            } catch (IOException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Could not read this file as an image.");
+            }
+        });
+    }
+
+    private void checkDeclaredSize(MultipartFile file) throws IOException {
+        try (javax.imageio.stream.ImageInputStream in = ImageIO.createImageInputStream(file.getInputStream())) {
+            Iterator<javax.imageio.ImageReader> readers = ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Could not read this file as an image.");
+            }
+            javax.imageio.ImageReader reader = readers.next();
+            try {
+                reader.setInput(in, true, true);
+                DocsLimits.checkImageSize(reader.getWidth(0), reader.getHeight(0));
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    private byte[] convert(MultipartFile file, String targetFormat, int quality, Integer maxWidth) throws IOException {
         BufferedImage original = ImageIO.read(file.getInputStream());
         if (original == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Could not read this file as an image.");

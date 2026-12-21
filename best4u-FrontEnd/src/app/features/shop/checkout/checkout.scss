@@ -21,3 +21,7 @@
 .co-total { display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--b4u-border, #dde5e5); font-size: 1.1rem; }
 .co-edit { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; }
 @media (max-width: 900px) { .co-layout { grid-template-columns: 1fr; } .co-summary { position: static; } }
+
+.co-left { display: grid; gap: 1.5rem; min-width: 0; }
+.co-addr { padding: 1.25rem 1.5rem; h2 { margin: 0 0 0.9rem; font-size: 1.1rem; } }
+.co-main { min-height: 0; }

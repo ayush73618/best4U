@@ -13,6 +13,11 @@
       <span class="seller-orders__meta">{{ order.createdAt | date: 'medium' }}</span>
       <span class="seller-orders__status">{{ order.status }}</span>
     </div>
+    @if (order.shippingAddress; as a) {
+    <p class="seller-orders__ship">
+      <strong>Ship to:</strong> {{ a.fullName }}, {{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}, {{ a.city }}, {{ a.state }} {{ a.pincode }} · Mobile {{ a.phone }}
+    </p>
+    }
     <ul class="seller-orders__lines">
       @for (item of order.items; track $index) {
       <li>

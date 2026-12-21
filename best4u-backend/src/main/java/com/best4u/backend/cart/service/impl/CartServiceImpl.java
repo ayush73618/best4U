@@ -62,6 +62,7 @@ public class CartServiceImpl implements CartService {
     public CartItemResponse addOrUpdateItem(CartItemRequest request) {
         Long userId = AuthUtil.currentUserId();
         Product product = productRepository.findById(request.getProductId())
+                .filter(p -> p.getStatus() == com.best4u.backend.product.entity.ProductStatus.APPROVED)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found."));
 
         // A product with options must be bought with one of them.

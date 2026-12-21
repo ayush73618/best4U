@@ -95,6 +95,16 @@ public class OrderPricingService {
     // coupon throws, so nobody is charged a different amount than expected.
     public PricedCart priceCart(List<CartItem> items, String couponCode, boolean strict) {
         List<PricedLine> base = items.stream().map(this::line).toList();
+        if (strict) {
+            // Checkout only: a product that was rejected, or sent back for review after an edit,
+            // must not be bought. (Viewing the cart still works so the shopper can remove it.)
+            for (PricedLine l : base) {
+                if (l.product().getStatus() != com.best4u.backend.product.entity.ProductStatus.APPROVED) {
+                    throw new ApiException(HttpStatus.CONFLICT,
+                            l.product().getName() + " is no longer available. Please remove it from your cart.");
+                }
+            }
+        }
 
         List<DeliveryPricingService.Line> deliveryLines = base.stream()
                 .map(l -> new DeliveryPricingService.Line(l.item().getId(), l.sellerId(), l.lineTotal()))

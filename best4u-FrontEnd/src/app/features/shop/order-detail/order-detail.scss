@@ -5,3 +5,6 @@
   display: inline-block;
   margin-bottom: $space-4;
 }
+
+.order-detail__address { display: grid; gap: 0.2rem; margin-bottom: 1rem; font-size: 0.92rem; }
+.order-detail__address-title { margin: 0 0 0.3rem; font-size: 1rem; }

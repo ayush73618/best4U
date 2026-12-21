@@ -1,6 +1,7 @@
 package com.best4u.backend.docs.pdf.service.impl;
 
 import com.best4u.backend.common.ApiException;
+import com.best4u.backend.docs.DocsLimits;
 import com.best4u.backend.docs.pdf.service.PdfToolsService;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.io.IOUtils;
@@ -29,8 +30,36 @@ import java.util.zip.ZipOutputStream;
 @Service
 public class PdfToolsServiceImpl implements PdfToolsService {
 
+    private final DocsLimits limits;
+
+    public PdfToolsServiceImpl(DocsLimits limits) {
+        this.limits = limits;
+    }
+
     @Override
     public byte[] mergePdfs(List<MultipartFile> files) throws IOException {
+        if (files.size() > DocsLimits.MAX_MERGE_FILES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "You can merge up to " + DocsLimits.MAX_MERGE_FILES + " PDFs at a time.");
+        }
+        int totalPages = 0;
+        for (MultipartFile f : files) {
+            validatePdf(f);
+            totalPages += pageCount(f);
+            if (totalPages > DocsLimits.MAX_MERGE_TOTAL_PAGES) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "These PDFs have too many pages together (limit " + DocsLimits.MAX_MERGE_TOTAL_PAGES + ").");
+            }
+        }
+        return limits.run(() -> {
+            try {
+                return doMerge(files);
+            } catch (IOException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "One of the files could not be read as a PDF.");
+            }
+        });
+    }
+
+    private byte[] doMerge(List<MultipartFile> files) throws IOException {
         PDFMergerUtility merger = new PDFMergerUtility();
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         merger.setDestinationStream(out);
@@ -47,6 +76,17 @@ public class PdfToolsServiceImpl implements PdfToolsService {
     @Override
     public byte[] splitPdfToZip(MultipartFile file) throws IOException {
         validatePdf(file);
+        if (pageCount(file) > DocsLimits.MAX_PDF_PAGES) throw tooManyPages();
+        return limits.run(() -> {
+            try {
+                return doSplit(file);
+            } catch (IOException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "That file could not be read as a PDF.");
+            }
+        });
+    }
+
+    private byte[] doSplit(MultipartFile file) throws IOException {
         try (PDDocument document = Loader.loadPDF(file.getBytes())) {
             Splitter splitter = new Splitter();
             List<PDDocument> pages = splitter.split(document);
@@ -71,6 +111,27 @@ public class PdfToolsServiceImpl implements PdfToolsService {
     @Override
     public byte[] compressPdf(MultipartFile file, float quality, float dpi) throws IOException {
         validatePdf(file);
+        // Every page is re-rendered as a bitmap, so check page count AND each page's rendered size first.
+        try (PDDocument probe = Loader.loadPDF(file.getBytes())) {
+            if (probe.getNumberOfPages() > DocsLimits.MAX_PDF_PAGES) throw tooManyPages();
+            for (PDPage p : probe.getPages()) {
+                PDRectangle box = p.getMediaBox();
+                double px = (double) box.getWidth() * dpi / 72.0 * box.getHeight() * dpi / 72.0;
+                if (px > DocsLimits.MAX_RENDER_PIXELS_PER_PAGE) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "A page in this PDF is too large to compress.");
+                }
+            }
+        }
+        return limits.run(() -> {
+            try {
+                return doCompress(file, quality, dpi);
+            } catch (IOException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "That file could not be read as a PDF.");
+            }
+        });
+    }
+
+    private byte[] doCompress(MultipartFile file, float quality, float dpi) throws IOException {
         try (PDDocument original = Loader.loadPDF(file.getBytes());
              PDDocument compressed = new PDDocument()) {
 
@@ -115,5 +176,26 @@ public class PdfToolsServiceImpl implements PdfToolsService {
         if (contentType == null || !contentType.equals("application/pdf")) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "\"" + file.getOriginalFilename() + "\" isn't a PDF file.");
         }
+        // The Content-Type header is written by the client, so check the file itself starts like a PDF.
+        try (var in = file.getInputStream()) {
+            byte[] head = in.readNBytes(5);
+            if (head.length < 5 || head[0] != '%' || head[1] != 'P' || head[2] != 'D' || head[3] != 'F' || head[4] != '-') {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "\"" + file.getOriginalFilename() + "\" isn't a valid PDF file.");
+            }
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "That file could not be read.");
+        }
+    }
+
+    private int pageCount(MultipartFile file) {
+        try (PDDocument d = Loader.loadPDF(file.getBytes())) {
+            return d.getNumberOfPages();
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "\"" + file.getOriginalFilename() + "\" could not be read as a PDF.");
+        }
+    }
+
+    private static ApiException tooManyPages() {
+        return new ApiException(HttpStatus.BAD_REQUEST, "This PDF has too many pages (limit " + DocsLimits.MAX_PDF_PAGES + ").");
     }
 }

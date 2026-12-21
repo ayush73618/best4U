@@ -6,12 +6,13 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { CheckoutResponse } from '../../../core/models/shop.model';
 import { RouterLink } from "@angular/router";
 import { InrPipe } from "../../../shared/pipes/inr.pipe";
+import { AddressBook } from '../../../shared/components/address-book/address-book';
 import { CartService } from '../../../core/services/cart.service';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [InrPipe, RouterLink],
+  imports: [InrPipe, RouterLink, AddressBook],
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss',
 })
@@ -25,12 +26,20 @@ export class Checkout {
 
     protected readonly cartService = inject(CartService);
 
+  protected readonly addressId = signal<number | null>(null);
+
   protected startCheckout(): void {
     if (this.status() === 'starting') return;
+    if (this.addressId() === null) {
+      this.status.set('error');
+      this.errorMessage.set('Choose or add a delivery address first.');
+      return;
+    }
     this.status.set('starting');
     // The coupon applied in the cart (if any); the backend re-checks it.
     this.http.post<ApiResponse<CheckoutResponse>>(`/orders/checkout`, {
       couponCode: this.cartService.couponCode(),
+      addressId: this.addressId(),
     }).subscribe({
       next: (res) => {
         // The cart is only cleared after payment is verified.

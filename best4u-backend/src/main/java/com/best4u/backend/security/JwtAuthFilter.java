@@ -42,15 +42,17 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 // from the token - see chat for why: a role change (e.g.
                 // just-approved seller) must take effect immediately,
                 // not only after the user logs in again.
-                List<SimpleGrantedAuthority> authorities = userRepository.findById(userId)
-                        .map(User::getRoles)
-                        .orElse(List.of())
-                        .stream()
-                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                        .toList();
-
-                var auth = new UsernamePasswordAuthenticationToken(userId, null, authorities);
-                SecurityContextHolder.getContext().setAuthentication(auth);
+                // A valid token for a user that no longer exists (deleted account)
+                // must not authenticate: it is simply left unauthenticated (401).
+                var user = userRepository.findById(userId);
+                if (user.isPresent()) {
+                    List<SimpleGrantedAuthority> authorities = user.get().getRoles()
+                            .stream()
+                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                            .toList();
+                    var auth = new UsernamePasswordAuthenticationToken(userId, null, authorities);
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                }
             }
         }
         chain.doFilter(request, response);

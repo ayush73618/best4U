@@ -85,7 +85,19 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponse getById(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found."));
+        if (product.getStatus() != ProductStatus.APPROVED && !canSeeUnapproved(product)) {
+            // 404, not 403: do not reveal that an unpublished product exists.
+            throw new ApiException(HttpStatus.NOT_FOUND, "Product not found.");
+        }
         return toResponse(product);
+    }
+
+    /** Pending/rejected listings are visible only to their seller and to admins. */
+    private boolean canSeeUnapproved(Product product) {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof Long userId)) return false;
+        boolean admin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return admin || userId.equals(product.getSellerId());
     }
 
     @Override

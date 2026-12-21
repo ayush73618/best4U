@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 
 public interface OrderService {
     // couponCode is optional; an invalid one fails the checkout.
-    CheckoutResponse checkout(String couponCode);
+    CheckoutResponse checkout(String couponCode, Long addressId);
     // Returns the resulting status: PAID, or REFUND_REQUIRED if the items sold out meanwhile.
     OrderStatus verifyPayment(PaymentVerificationRequest request);
 

@@ -23,6 +23,11 @@ public class OrderMapper {
                 .couponCode(order.getCouponCode())
                 .etaMinDays(order.getEtaMinDays())
                 .etaMaxDays(order.getEtaMaxDays())
+                .shippingAddress(order.getShipLine1() == null ? null : ShippingAddress.builder()
+                        .fullName(order.getShipName()).phone(order.getShipPhone())
+                        .line1(order.getShipLine1()).line2(order.getShipLine2())
+                        .city(order.getShipCity()).state(order.getShipState()).pincode(order.getShipPincode())
+                        .build())
                 .items(items.stream().map(OrderMapper::toItemResponse).toList())
                 .createdAt(order.getCreatedAt())
                 .build();
